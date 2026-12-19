@@ -52,18 +52,18 @@
 
   // ---------- Tela de login (aparece por cima da página) ----------
   var CSS = "body.vl-trava>*:not(#vl-login){display:none!important}" +
-    "#vl-login{min-height:100vh;display:grid;place-items:center;padding:24px;background:#0a2540;color:#fff;font:16px/1.5 'Hanken Grotesk',system-ui,sans-serif}" +
-    "#vl-login form{width:min(380px,100%);background:#071b30;border:1px solid #1f4a75;border-radius:22px;padding:26px 22px}" +
-    "#vl-login .vl-marca{display:flex;align-items:center;gap:10px;font-weight:700;color:#8fd3ff;margin-bottom:6px}" +
-    "#vl-login h1{font-weight:300;font-size:30px;line-height:1.1;margin:10px 0 6px}" +
-    "#vl-login p{color:#a9c3dc;margin:0 0 18px;font-size:15px}" +
-    "#vl-login label{display:block;font-size:14px;color:#a9c3dc;margin:12px 0 6px}" +
-    "#vl-login input{width:100%;min-height:46px;border-radius:12px;border:1px solid #1f4a75;background:#0f3155;color:#fff;padding:0 14px;font:inherit}" +
-    "#vl-login button{width:100%;min-height:46px;border-radius:999px;border:0;font:inherit;font-weight:600;cursor:pointer;margin-top:18px;background:#ff5c8a;color:#fff}" +
-    "#vl-login .vl-link{background:none;color:#8fd3ff;margin-top:8px;font-weight:400}" +
-    "#vl-login .vl-msg{min-height:22px;margin-top:12px;font-size:14px;color:#ffb3c6}" +
-    "#vl-login .vl-msg.ok{color:#9ff0c0}" +
-    "#vl-login input:focus-visible,#vl-login button:focus-visible{outline:3px solid #8fd3ff;outline-offset:2px}";
+    "#vl-login{min-height:100vh;display:grid;place-items:center;padding:24px;background:#f4f5f7;color:#3c3c3c;font:16px/1.5 Manrope,system-ui,sans-serif;border-top:56px solid #177ee5}" +
+    "#vl-login form{width:min(380px,100%);background:#fff;border:1px solid #e3e5e8;border-radius:12px;padding:26px 22px;box-shadow:0 6px 24px rgba(30,36,88,.08)}" +
+    "#vl-login .vl-marca{display:flex;align-items:center;gap:10px;font-weight:800;color:#1e2458;margin-bottom:6px}" +
+    "#vl-login h1{font-weight:800;font-size:28px;line-height:1.1;margin:10px 0 6px;color:#1e2458}" +
+    "#vl-login p{color:#757575;margin:0 0 18px;font-size:15px}" +
+    "#vl-login label{display:block;font-size:14px;font-weight:700;color:#1e2458;margin:12px 0 6px}" +
+    "#vl-login input{width:100%;min-height:46px;border-radius:8px;border:1px solid #cfd5dc;background:#fff;color:#3c3c3c;padding:0 14px;font:inherit}" +
+    "#vl-login button{width:100%;min-height:46px;border-radius:8px;border:0;font:inherit;font-weight:700;cursor:pointer;margin-top:18px;background:#177ee5;color:#fff}" +
+    "#vl-login .vl-link{background:none;color:#177ee5;margin-top:8px;font-weight:400}" +
+    "#vl-login .vl-msg{min-height:22px;margin-top:12px;font-size:14px;color:#d93025}" +
+    "#vl-login .vl-msg.ok{color:#13937c}" +
+    "#vl-login input:focus-visible,#vl-login button:focus-visible{outline:3px solid #177ee5;outline-offset:2px}";
 
   function telaLogin(aviso) {
     var box = document.getElementById("vl-login");
@@ -72,7 +72,7 @@
       box = document.createElement("div"); box.id = "vl-login";
       box.innerHTML =
         '<form novalidate>' +
-        '<div class="vl-marca"><svg width="26" height="26" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="8" fill="#ff5c8a"/><path d="M6 14h2M10 10v8M14 6v16M18 10v8M22 13v2" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>Voz Limpa · Web Rádio Avivamento</div>' +
+        '<div class="vl-marca"><svg width="26" height="26" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="8" fill="#177ee5"/><path d="M6 14h2M10 10v8M14 6v16M18 10v8M22 13v2" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>Voz Limpa · Web Rádio Avivamento</div>' +
         '<h1>Acesso dos locutores</h1>' +
         '<p>Entre com o e-mail e a senha cadastrados pela rádio.</p>' +
         '<label for="vl-email">E-mail</label><input id="vl-email" type="email" autocomplete="username" required>' +

@@ -8,78 +8,103 @@
 <script>VL.exigirLogin().then(function(a){var n=document.getElementById("vlQuem");if(n)n.textContent=(a.perfil.nome||a.user.email.split("@")[0]);var g=document.getElementById("vlAdm");if(g&&a.perfil.papel==="admin")g.hidden=false;});</script>
 <meta name="robots" content="noindex, nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#0a2540;--deep:#071b30;--panel:#0f3155;--line:#1f4a75;--ink:#fff;--mute:#a9c3dc;--sky:#8fd3ff;--pink:#ff5c8a}
+:root{color-scheme:light;--bg:#f4f5f7;--card:#fff;--line:#e3e5e8;--ink:#3c3c3c;--navy:#1e2458;--mute:#757575;--blue:#177ee5;--blue2:#136dc5;--dark:#3c3c3c;--soft:#eaf3fd}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
-h1,h2{font-weight:300;line-height:1.05;margin:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+h1,h2{line-height:1.1;margin:0;color:var(--navy)}
 .wrap{max-width:1000px;margin:0 auto;padding:0 18px}
 button,select,input{font:inherit}
-button{min-height:44px;border-radius:999px;border:0;cursor:pointer;font-weight:600;padding:0 22px}
-button:focus-visible,input:focus-visible,select:focus-visible,label:focus-within{outline:3px solid var(--sky);outline-offset:2px}
+button{min-height:44px;border-radius:8px;border:0;cursor:pointer;font-weight:700;padding:0 22px}
+button:focus-visible,input:focus-visible,select:focus-visible,label:focus-within,a:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 button:disabled{opacity:.45;cursor:default}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px}
+.sec-h{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:800;color:var(--ink);padding-bottom:10px;border-bottom:2px solid var(--line);position:relative;margin:0 0 16px}
+.sec-h::before{content:"";width:4px;height:20px;border-radius:2px;background:var(--blue)}
+.sec-h::after{content:"";position:absolute;left:0;bottom:-2px;width:56px;height:2px;background:var(--blue)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 
 <style>
-header{padding:22px 0 10px}
-.back{margin-left:auto;color:var(--mute);font-weight:400;font-size:14px;text-decoration:none;padding:10px 0}
-.brand{display:flex;align-items:center;gap:10px;font-weight:700;color:var(--sky)}
-.brand svg{flex:none}
-header h1{font-size:clamp(32px,8vw,52px);margin-top:18px}
-header p{color:var(--mute);margin:12px 0 0;max-width:60ch}
+.topo{background:#f6f6f6 radial-gradient(circle at 50% 50%,transparent 0 38px,rgba(23,126,229,.18) 39px,transparent 40px,transparent 58px,rgba(23,126,229,.15) 59px,transparent 60px,transparent 84px,rgba(23,126,229,.12) 85px,transparent 86px,transparent 118px,rgba(23,126,229,.1) 119px,transparent 120px,transparent 160px,rgba(23,126,229,.08) 161px,transparent 162px,transparent 210px,rgba(23,126,229,.07) 211px,transparent 212px)}
+.topo .wrap{display:flex;align-items:center;gap:14px;min-height:84px}
+.marca{display:flex;align-items:center;gap:12px;text-decoration:none}
+.marca svg{flex:none}
+.marca b{display:block;font-size:26px;font-weight:800;color:var(--navy);line-height:1}
+.marca small{display:block;color:var(--navy);font-weight:600;font-size:13px;letter-spacing:.2px}
+.quem{margin-left:auto;display:flex;align-items:center;gap:10px;font-size:14px;color:var(--mute);text-align:right}
+.quem button{min-height:38px;padding:0 16px;background:var(--dark);color:#fff;border-radius:999px}
+nav.menu{background:var(--blue)}
+nav.menu .wrap{display:flex;overflow-x:auto}
+nav.menu a{color:#fff;text-decoration:none;font-weight:600;padding:16px 14px;white-space:nowrap}
+nav.menu a[aria-current]{background:var(--blue2)}
+nav.menu a:hover{background:var(--blue2)}
+.hero{padding-block:26px 6px}
+.hero h1{font-size:clamp(30px,7vw,46px);font-weight:800}
+.hero p{margin:12px 0 0;max-width:62ch;color:var(--ink)}
+.chip{display:inline-block;background:var(--blue);color:#fff;font-weight:800;font-size:13px;letter-spacing:.6px;text-transform:uppercase;border-radius:6px;padding:3px 10px;margin-bottom:12px}
 </style>
-<header class="wrap">
-  <div class="brand">
-    <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="8" fill="#ff5c8a"/><path d="M6 14h2M10 10v8M14 6v16M18 10v8M22 13v2" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>
-    Voz Limpa · Web Rádio Avivamento
-    <span class="back"><span id="vlQuem"></span> · <a id="vlAdm" href="/locutores.html" hidden style="color:inherit">Locutores</a> <button type="button" onclick="VL.sair()" style="min-height:36px;padding:0 14px;background:#0f3155;color:#fff">Sair</button></span>
+<header>
+ <div class="topo">
+  <div class="wrap">
+   <a class="marca" href="/">
+    <svg width="44" height="52" viewBox="0 0 44 52" aria-hidden="true"><defs><linearGradient id="fg" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#e8251a"/><stop offset="1" stop-color="#ff9a1f"/></linearGradient></defs><path d="M22 2c3 8 14 13 14 27a14 14 0 0 1-28 0c0-7 4-11 6-15 1 4 3 6 5 6-1-7 1-13 3-18z" fill="url(#fg)"/><rect x="17" y="20" width="10" height="17" rx="5" fill="#fff"/><path d="M13 31a9 9 0 0 0 18 0M22 40v6M17 47h10" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>
+    <span><b>Voz Limpa</b><small>web rádio avivamento</small></span>
+   </a>
+   <span class="quem"><span id="vlQuem"></span><button type="button" onclick="VL.sair()">Sair</button></span>
   </div>
+ </div>
+ <nav class="menu" aria-label="Principal"><div class="wrap"><a href="/" aria-current="page">Voz Limpa</a><a id="vlAdm" href="/locutores.html" hidden>Locutores</a><a href="https://webradioavivamento.com/">Site da rádio</a></div></nav>
+ <div class="wrap hero">
+  <span class="chip">Estúdio de voz</span>
   <h1>Sua voz com som de estúdio, gravada onde for.</h1>
-  <p>Envie um áudio ou vídeo. A IA tira o ruído de fundo e o eco leve, e a voz sai equalizada, comprimida e no volume certo. Tudo roda no seu celular ou computador: o arquivo não sai do aparelho e funciona até sem internet.</p>
+  <p>Grave ou envie um áudio ou vídeo. A IA tira o ruído de fundo e o eco leve, e a voz sai equalizada, comprimida e no volume certo. Tudo roda no seu celular ou computador: o arquivo não sai do aparelho.</p>
+ </div>
 </header>
 
 <style>
-.studio{background:var(--deep);border-block:1px solid var(--line);margin-top:22px;padding:20px 0 26px}
-.drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:150px;border:2px dashed var(--line);border-radius:18px;text-align:center;padding:18px;cursor:pointer;transition:border-color .2s,background .2s}
-.drop:hover,.drop.over{border-color:var(--sky);background:#0d2a48}
-.drop b{font-size:19px}
+.studio{margin-top:22px}
+.studio .card{padding:18px}
+.drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:150px;border:2px dashed #c9d6e6;border-radius:12px;text-align:center;padding:18px;cursor:pointer;background:#fafcff;transition:border-color .2s,background .2s}
+.drop:hover,.drop.over{border-color:var(--blue);background:var(--soft)}
+.drop b{font-size:19px;color:var(--navy)}
 .drop small{color:var(--mute)}
-.or{display:flex;align-items:center;gap:12px;color:var(--mute);font-size:14px;margin:12px 0}
+.or{display:flex;align-items:center;gap:12px;color:var(--mute);font-size:14px;margin:14px 0}
 .or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
-.rec{display:flex;align-items:center;gap:14px;background:var(--panel);border-radius:18px;padding:12px 14px}
-.recBtn{width:60px;height:60px;padding:0;border-radius:50%;background:#fff;display:grid;place-items:center;flex:none}
-.recBtn i{width:24px;height:24px;border-radius:50%;background:#e5243b;transition:border-radius .2s,width .2s,height .2s}
-.rec.on .recBtn i{width:20px;height:20px;border-radius:4px}
+.rec{display:flex;align-items:center;gap:14px;background:#f6f6f6;border:1px solid var(--line);border-radius:999px;padding:8px 18px 8px 8px}
+.recBtn{width:60px;height:60px;padding:0;border-radius:50%;background:linear-gradient(135deg,#8e44d6,#e0398f);border:3px solid #2a7be4;display:grid;place-items:center;flex:none;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+.recBtn i{width:20px;height:20px;border-radius:50%;background:#fff;transition:border-radius .2s}
+.rec.on .recBtn i{border-radius:4px}
 .rec.on .recBtn{animation:pulse 1.4s infinite}
-@keyframes pulse{50%{box-shadow:0 0 0 8px rgba(229,36,59,.25)}}
+@keyframes pulse{50%{box-shadow:0 0 0 9px rgba(23,126,229,.2)}}
 .recInfo{flex:1}
-.recInfo b{display:block;font-variant-numeric:tabular-nums}
+.recInfo b{display:block;font-variant-numeric:tabular-nums;color:var(--navy)}
 .recInfo small{color:var(--mute);font-size:13px}
-.lvl{height:6px;border-radius:6px;background:var(--bg);margin-top:8px;overflow:hidden;display:none}
+.lvl{height:6px;border-radius:6px;background:#e1e4e8;margin-top:8px;overflow:hidden;display:none}
 .rec.on .lvl{display:block}
-.lvl i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--sky),var(--pink))}
+.lvl i{display:block;height:100%;width:0;background:linear-gradient(90deg,#4bd381,var(--blue))}
 .drop input{position:absolute;opacity:0;width:1px;height:1px}
-.file{display:none;align-items:center;gap:12px;background:var(--panel);border-radius:14px;padding:12px 14px;margin-top:14px}
+.file{display:none;align-items:center;gap:12px;background:var(--soft);border-radius:10px;padding:12px 14px}
 .file.on{display:flex}
 .file div{flex:1}
-.file b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.file b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--navy)}
 .file small{color:var(--mute)}
-.ghost{background:transparent;color:var(--sky);border:1px solid var(--line);padding:0 16px}
-.wave{position:relative;margin-top:16px;background:var(--bg);border-radius:16px;overflow:hidden;height:170px}
+.ghost{background:#fff;color:var(--blue);border:1px solid #c9d6e6;padding:0 16px}
+.wave{position:relative;margin-top:16px;background:#f6f8fb;border:1px solid var(--line);border-radius:10px;overflow:hidden;height:170px}
 .wave canvas{display:block;width:100%;height:100%}
 .wave .empty{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);font-size:14px;padding:12px;text-align:center}
 .legend{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:8px}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
 </style>
-<section class="studio" aria-label="Estúdio">
- <div class="wrap">
+<section class="studio wrap" aria-label="Estúdio">
+ <h2 class="sec-h">Seu áudio</h2>
+ <div class="card">
   <label class="drop" id="drop">
     <input type="file" id="inp" accept="audio/*,video/*,.wav,.mp3,.m4a,.ogg,.opus,.aac,.mp4,.webm,.mov">
-    <svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="21" fill="#0f3155"/><path d="M22 30V14m-7 7 7-7 7 7" stroke="#8fd3ff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="21" fill="#177ee5"/><path d="M22 30V14m-7 7 7-7 7 7" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
     <b>Escolher áudio ou vídeo</b>
     <small>WAV, MP3, M4A, OGG, MP4… até 30 minutos</small>
   </label>
@@ -92,7 +117,7 @@ header p{color:var(--mute);margin:12px 0 0;max-width:60ch}
     <button type="button" class="recBtn" id="recBtn" aria-label="Gravar voz"><i></i></button>
     <div class="recInfo">
       <b id="recT">Gravar pelo microfone</b>
-      <small id="recS">Toque no botão vermelho e fale perto do celular.</small>
+      <small id="recS">Toque no botão redondo e fale perto do celular.</small>
       <div class="lvl" aria-hidden="true"><i id="lvl"></i></div>
     </div>
   </div>
@@ -100,46 +125,42 @@ header p{color:var(--mute);margin:12px 0 0;max-width:60ch}
     <canvas id="cv"></canvas>
     <div class="empty" id="waveEmpty">A forma de onda aparece aqui</div>
   </div>
-  <div class="legend"><span><i style="background:#3e6c96"></i>Original</span><span><i style="background:var(--pink)"></i>Aprimorado</span></div>
+  <div class="legend"><span><i style="background:#b9c0c9"></i>Original</span><span><i style="background:#177ee5"></i>Aprimorado</span></div>
  </div>
 </section>
 
 <style>
-.controls{padding:16px 0 6px;display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
-.ctl{background:var(--panel);border-radius:16px;padding:14px 16px}
-.mode{margin-top:22px}
-.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:10px;background:var(--bg);border-radius:14px;padding:5px}
-.seg button{border-radius:10px;background:transparent;color:var(--mute);padding:8px 6px;min-height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.2}
-.seg button b{font-size:16px;color:var(--ink)}
-.seg button small{font-size:12px;font-weight:400}
-.seg button[aria-checked=true]{background:var(--pink);color:#fff}
-.seg button[aria-checked=true] small{color:#fff}
+.ajustes{margin-top:28px}
+.controls{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+.ctl{padding:14px 16px}
 .ctl .top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
-.ctl label{font-weight:600}
-.ctl output{color:var(--sky);font-weight:700}
+.ctl label{font-weight:700;color:var(--navy)}
+.ctl output{color:var(--blue);font-weight:800}
 .ctl p{margin:4px 0 0;font-size:13px;color:var(--mute)}
-input[type=range]{width:100%;height:44px;accent-color:var(--pink);margin:2px 0 0}
-select{width:100%;margin-top:8px;height:44px;border-radius:10px;background:var(--bg);color:var(--ink);border:1px solid var(--line);padding:0 10px;font-size:16px}
-.go{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:10px 0 4px}
-.primary{background:var(--pink);color:#fff;font-size:18px;min-height:52px;padding:0 30px}
-.bar{flex:1 1 220px;height:10px;border-radius:9px;background:var(--panel);overflow:hidden;display:none}
+input[type=range]{width:100%;height:44px;accent-color:var(--blue);margin:2px 0 0}
+select{width:100%;margin-top:8px;height:44px;border-radius:8px;background:#fff;color:var(--ink);border:1px solid #cfd5dc;padding:0 10px;font-size:16px}
+.go{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:16px 0 4px}
+.primary{background:var(--blue);color:#fff;font-size:18px;min-height:52px;padding:0 30px}
+.primary:hover:not(:disabled){background:var(--blue2)}
+.bar{flex:1 1 220px;height:10px;border-radius:9px;background:#e1e4e8;overflow:hidden;display:none}
 .bar.on{display:block}
-.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--sky),var(--pink));transition:width .15s}
+.bar i{display:block;height:100%;width:0;background:var(--blue);transition:width .15s}
 .stage{width:100%;font-size:14px;color:var(--mute);min-height:22px;margin:0}
 </style>
-<section class="wrap" aria-label="Ajustes">
+<section class="wrap ajustes" aria-label="Ajustes">
+  <h2 class="sec-h">Ajustes</h2>
   <div class="controls">
-    <div class="ctl">
+    <div class="ctl card">
       <div class="top"><label for="clean">Limpeza do fundo</label><output id="cleanV">85%</output></div>
       <input type="range" id="clean" min="0" max="100" value="85">
       <p>Quanto do ruído, chiado e ambiente a IA remove.</p>
     </div>
-    <div class="ctl" id="brightBox">
+    <div class="ctl card" id="brightBox">
       <div class="top"><label for="bright">Presença da voz</label><output id="brightV">50%</output></div>
       <input type="range" id="bright" min="0" max="100" value="50">
       <p>Realça clareza e brilho, tira o som "abafado".</p>
     </div>
-    <div class="ctl">
+    <div class="ctl card">
       <label for="target">Volume final</label>
       <select id="target">
         <option value="-14">Redes sociais / YouTube (alto)</option>
@@ -157,26 +178,27 @@ select{width:100%;margin-top:8px;height:44px;border-radius:10px;background:var(-
 </section>
 
 <style>
-.result{display:none;padding-block:14px 8px}
+.result{display:none;padding-block:22px 8px}
 .result.on{display:block}
-.player{display:flex;flex-wrap:wrap;align-items:center;gap:12px;background:var(--panel);border-radius:18px;padding:14px}
-.play{width:56px;height:56px;padding:0;border-radius:50%;background:var(--sky);color:var(--bg);display:grid;place-items:center;flex:none}
+.player{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:14px}
+.play{width:60px;height:60px;padding:0;border-radius:50%;background:var(--dark);color:#fff;display:grid;place-items:center;flex:none;box-shadow:0 0 0 6px #f0f0f0,0 0 0 7px #d9e6f5}
 .time{font-variant-numeric:tabular-nums;color:var(--mute);font-size:14px}
-.ab{display:flex;background:var(--bg);border-radius:999px;padding:4px;margin-left:auto}
-.ab button{min-height:40px;padding:0 16px;background:transparent;color:var(--mute)}
-.ab button[aria-pressed=true]{background:var(--pink);color:#fff}
+.ab{display:flex;background:#f0f2f5;border-radius:8px;padding:4px;margin-left:auto}
+.ab button{min-height:40px;padding:0 16px;background:transparent;color:var(--mute);border-radius:6px}
+.ab button[aria-pressed=true]{background:var(--blue);color:#fff}
 .seek{flex:1 1 100%;order:5}
 .dl{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:14px}
-.dl .primary{font-size:17px}
+.dl .primary{font-size:17px;background:linear-gradient(90deg,#4bd381,#13937c);border-radius:999px}
 .dl small{color:var(--mute)}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:12px;margin-top:16px}
-.stats div{border-top:1px solid var(--line);padding-top:8px}
-.stats b{display:block;font-size:26px;font-weight:300;color:var(--sky)}
+.stats div{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.stats b{display:block;font-size:24px;font-weight:800;color:var(--navy)}
 .stats span{font-size:13px;color:var(--mute)}
 audio{display:none}
 </style>
 <section class="wrap result" id="result" aria-label="Resultado">
-  <div class="player">
+  <h2 class="sec-h">Resultado</h2>
+  <div class="player card">
     <button class="play" id="play" type="button" aria-label="Tocar"><svg id="playIco" width="22" height="22" viewBox="0 0 22 22"><path d="M6 3l13 8-13 8z" fill="currentColor"/></svg></button>
     <span class="time" id="time">0:00 / 0:00</span>
     <div class="ab" role="group" aria-label="Comparar">
@@ -194,22 +216,27 @@ audio{display:none}
 </section>
 
 <style>
-.how{background:var(--deep);margin-top:34px;padding:30px 0 40px;border-top:1px solid var(--line)}
-.how h2{font-size:clamp(26px,5vw,36px)}
-.steps{display:grid;gap:10px;margin-top:18px}
-.steps div{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;align-items:start}
-.steps em{font-style:normal;width:34px;height:34px;border-radius:10px;background:var(--panel);color:var(--sky);display:grid;place-items:center;font-weight:700;grid-row:span 2}
-.steps b{font-weight:600}
-.steps span{color:var(--mute);font-size:15px}
-.how .note{margin-top:22px;color:var(--mute);font-size:14px;max-width:70ch}
+.how{margin-top:36px;padding:0 0 36px}
+.steps{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr))}
+.steps div{display:grid;grid-template-columns:auto 1fr;gap:2px 14px;align-items:start;background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.steps em{font-style:normal;width:32px;height:32px;border-radius:6px;background:var(--blue);color:#fff;display:grid;place-items:center;font-weight:800;grid-row:span 2}
+.steps b{font-weight:700;color:var(--navy)}
+.steps span{color:var(--mute);font-size:14px}
+.how .note{margin-top:18px;color:var(--mute);font-size:14px;max-width:70ch}
+footer{background:#ececec;border-top:1px solid #d6d6d6}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;padding-block:24px}
+footer b{display:block;font-size:20px;font-weight:800;color:#111}
+footer span{color:var(--mute);font-size:14px}
 </style>
 <section class="how">
  <div class="wrap">
-  <h2>O que acontece com o seu áudio</h2>
+  <h2 class="sec-h">O que acontece com o seu áudio</h2>
   <div class="steps" id="steps"></div>
   <p class="note">A remoção de ruído usa o RNNoise, uma rede neural de código aberto que roda direto no navegador. O arquivo é processado no próprio aparelho e não é enviado para nenhum servidor.</p>
  </div>
 </section>
+
+<footer><div class="wrap"><div><b>Web Rádio Avivamento</b><span>O som que te faz FELIZ!</span></div><span>© 2026 Voz Limpa · Todos os direitos reservados.</span></div></footer>
 
 <script>
 {
@@ -284,7 +311,7 @@ async function startRec(){
     const d=new Date(), p=n=>String(n).padStart(2,'0');
     const f=new File(chunks,`gravacao ${p(d.getDate())}-${p(d.getMonth()+1)} ${p(d.getHours())}h${p(d.getMinutes())}.${ext}`,{type:t});
     stream.getTracks().forEach(k=>k.stop()); cancelAnimationFrame(raf); try{actx.close()}catch(e){}
-    $('rec').classList.remove('on'); $('recT').textContent='Gravar de novo'; $('recS').textContent='Toque no botão vermelho para uma nova gravação.';
+    $('rec').classList.remove('on'); $('recT').textContent='Gravar de novo'; $('recS').textContent='Toque no botão redondo para uma nova gravação.';
     $('recBtn').setAttribute('aria-label','Gravar voz');
     pick(f);
   };
@@ -499,15 +526,15 @@ function draw(){
   const mid=H/2, bars=Math.floor(W/3);
   const peaks=d=>{const p=new Float32Array(bars),s=d.length/bars;let mx=1e-6;for(let b=0;b<bars;b++){let m=0;const e=Math.min(d.length,(b+1)*s|0);for(let i=b*s|0;i<e;i+=4){const v=Math.abs(d[i]);if(v>m)m=v}p[b]=m;if(m>mx)mx=m}return p.map(v=>v/mx)};
   const po=draw.po&&draw.po.src===orig&&draw.po.n===bars?draw.po.p:(draw.po={src:orig,n:bars,p:peaks(orig)}).p;
-  c.fillStyle='#3e6c96';
+  c.fillStyle='#b9c0c9';
   for(let b=0;b<bars;b++){const h=Math.max(1.5,po[b]*(H*0.46));c.fillRect(b*3,mid-h,2,h*2)}
   if(enh){
     const pe=draw.pe&&draw.pe.src===enh&&draw.pe.n===bars?draw.pe.p:(draw.pe={src:enh,n:bars,p:peaks(enh)}).p;
     const sc=0.75;
-    c.fillStyle='#ff5c8a';
+    c.fillStyle='#177ee5';
     for(let b=0;b<bars;b++){const h=Math.max(1,pe[b]*(H*0.46)*sc);c.fillRect(b*3,mid-h,2,h*2)}
     const a=cur(), x=a.currentTime/(enh.length/SR)*W;
-    c.fillStyle='#8fd3ff'; c.fillRect(Math.min(W-2,x),0,2,H);
+    c.fillStyle='#1e2458'; c.fillRect(Math.min(W-2,x),0,2,H);
   }
 }
 const ro=new ResizeObserver(draw); ro.observe(cv);
