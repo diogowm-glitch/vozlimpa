@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Voz Limpa · Web Rádio Avivamento</title>
+<script src="/auth.js"></script>
+<script>VL.exigirLogin().then(function(a){var n=document.getElementById("vlQuem");if(n)n.textContent=(a.perfil.nome||a.user.email.split("@")[0]);var g=document.getElementById("vlAdm");if(g&&a.perfil.papel==="admin")g.hidden=false;});</script>
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0a2540;--deep:#071b30;--panel:#0f3155;--line:#1f4a75;--ink:#fff;--mute:#a9c3dc;--sky:#8fd3ff;--pink:#ff5c8a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-weight:300;line-height:1.05;margin:0}
+.wrap{max-width:1000px;margin:0 auto;padding:0 18px}
+button,select,input{font:inherit}
+button{min-height:44px;border-radius:999px;border:0;cursor:pointer;font-weight:600;padding:0 22px}
+button:focus-visible,input:focus-visible,select:focus-visible,label:focus-within{outline:3px solid var(--sky);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{padding:22px 0 10px}
+.back{margin-left:auto;color:var(--mute);font-weight:400;font-size:14px;text-decoration:none;padding:10px 0}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;color:var(--sky)}
+.brand svg{flex:none}
+header h1{font-size:clamp(32px,8vw,52px);margin-top:18px}
+header p{color:var(--mute);margin:12px 0 0;max-width:60ch}
+</style>
+<header class="wrap">
+  <div class="brand">
+    <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="8" fill="#ff5c8a"/><path d="M6 14h2M10 10v8M14 6v16M18 10v8M22 13v2" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>
+    Voz Limpa · Web Rádio Avivamento
+    <span class="back"><span id="vlQuem"></span> · <a id="vlAdm" href="/locutores.html" hidden style="color:inherit">Locutores</a> <button type="button" onclick="VL.sair()" style="min-height:36px;padding:0 14px;background:#0f3155;color:#fff">Sair</button></span>
+  </div>
+  <h1>Sua voz com som de estúdio, gravada onde for.</h1>
+  <p>Envie um áudio ou vídeo. A IA tira o ruído de fundo e o eco leve, e a voz sai equalizada, comprimida e no volume certo. Tudo roda no seu celular ou computador: o arquivo não sai do aparelho e funciona até sem internet.</p>
+</header>
+
+<style>
+.studio{background:var(--deep);border-block:1px solid var(--line);margin-top:22px;padding:20px 0 26px}
+.drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:150px;border:2px dashed var(--line);border-radius:18px;text-align:center;padding:18px;cursor:pointer;transition:border-color .2s,background .2s}
+.drop:hover,.drop.over{border-color:var(--sky);background:#0d2a48}
+.drop b{font-size:19px}
+.drop small{color:var(--mute)}
+.or{display:flex;align-items:center;gap:12px;color:var(--mute);font-size:14px;margin:12px 0}
+.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+.rec{display:flex;align-items:center;gap:14px;background:var(--panel);border-radius:18px;padding:12px 14px}
+.recBtn{width:60px;height:60px;padding:0;border-radius:50%;background:#fff;display:grid;place-items:center;flex:none}
+.recBtn i{width:24px;height:24px;border-radius:50%;background:#e5243b;transition:border-radius .2s,width .2s,height .2s}
+.rec.on .recBtn i{width:20px;height:20px;border-radius:4px}
+.rec.on .recBtn{animation:pulse 1.4s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 8px rgba(229,36,59,.25)}}
+.recInfo{flex:1}
+.recInfo b{display:block;font-variant-numeric:tabular-nums}
+.recInfo small{color:var(--mute);font-size:13px}
+.lvl{height:6px;border-radius:6px;background:var(--bg);margin-top:8px;overflow:hidden;display:none}
+.rec.on .lvl{display:block}
+.lvl i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--sky),var(--pink))}
+.drop input{position:absolute;opacity:0;width:1px;height:1px}
+.file{display:none;align-items:center;gap:12px;background:var(--panel);border-radius:14px;padding:12px 14px;margin-top:14px}
+.file.on{display:flex}
+.file div{flex:1}
+.file b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.file small{color:var(--mute)}
+.ghost{background:transparent;color:var(--sky);border:1px solid var(--line);padding:0 16px}
+.wave{position:relative;margin-top:16px;background:var(--bg);border-radius:16px;overflow:hidden;height:170px}
+.wave canvas{display:block;width:100%;height:100%}
+.wave .empty{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);font-size:14px;padding:12px;text-align:center}
+.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:8px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+</style>
+<section class="studio" aria-label="Estúdio">
+ <div class="wrap">
+  <label class="drop" id="drop">
+    <input type="file" id="inp" accept="audio/*,video/*,.wav,.mp3,.m4a,.ogg,.opus,.aac,.mp4,.webm,.mov">
+    <svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="21" fill="#0f3155"/><path d="M22 30V14m-7 7 7-7 7 7" stroke="#8fd3ff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <b>Escolher áudio ou vídeo</b>
+    <small>WAV, MP3, M4A, OGG, MP4… até 30 minutos</small>
+  </label>
+  <div class="file" id="fileBox">
+    <div><b id="fname"></b><small id="finfo"></small></div>
+    <button class="ghost" id="swap" type="button">Trocar</button>
+  </div>
+  <div class="or" id="orRow"><span>ou</span></div>
+  <div class="rec" id="rec">
+    <button type="button" class="recBtn" id="recBtn" aria-label="Gravar voz"><i></i></button>
+    <div class="recInfo">
+      <b id="recT">Gravar pelo microfone</b>
+      <small id="recS">Toque no botão vermelho e fale perto do celular.</small>
+      <div class="lvl" aria-hidden="true"><i id="lvl"></i></div>
+    </div>
+  </div>
+  <div class="wave" id="waveBox">
+    <canvas id="cv"></canvas>
+    <div class="empty" id="waveEmpty">A forma de onda aparece aqui</div>
+  </div>
+  <div class="legend"><span><i style="background:#3e6c96"></i>Original</span><span><i style="background:var(--pink)"></i>Aprimorado</span></div>
+ </div>
+</section>
+
+<style>
+.controls{padding:16px 0 6px;display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+.ctl{background:var(--panel);border-radius:16px;padding:14px 16px}
+.mode{margin-top:22px}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:10px;background:var(--bg);border-radius:14px;padding:5px}
+.seg button{border-radius:10px;background:transparent;color:var(--mute);padding:8px 6px;min-height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.2}
+.seg button b{font-size:16px;color:var(--ink)}
+.seg button small{font-size:12px;font-weight:400}
+.seg button[aria-checked=true]{background:var(--pink);color:#fff}
+.seg button[aria-checked=true] small{color:#fff}
+.ctl .top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.ctl label{font-weight:600}
+.ctl output{color:var(--sky);font-weight:700}
+.ctl p{margin:4px 0 0;font-size:13px;color:var(--mute)}
+input[type=range]{width:100%;height:44px;accent-color:var(--pink);margin:2px 0 0}
+select{width:100%;margin-top:8px;height:44px;border-radius:10px;background:var(--bg);color:var(--ink);border:1px solid var(--line);padding:0 10px;font-size:16px}
+.go{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:10px 0 4px}
+.primary{background:var(--pink);color:#fff;font-size:18px;min-height:52px;padding:0 30px}
+.bar{flex:1 1 220px;height:10px;border-radius:9px;background:var(--panel);overflow:hidden;display:none}
+.bar.on{display:block}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--sky),var(--pink));transition:width .15s}
+.stage{width:100%;font-size:14px;color:var(--mute);min-height:22px;margin:0}
+</style>
+<section class="wrap" aria-label="Ajustes">
+  <div class="controls">
+    <div class="ctl">
+      <div class="top"><label for="clean">Limpeza do fundo</label><output id="cleanV">85%</output></div>
+      <input type="range" id="clean" min="0" max="100" value="85">
+      <p>Quanto do ruído, chiado e ambiente a IA remove.</p>
+    </div>
+    <div class="ctl" id="brightBox">
+      <div class="top"><label for="bright">Presença da voz</label><output id="brightV">50%</output></div>
+      <input type="range" id="bright" min="0" max="100" value="50">
+      <p>Realça clareza e brilho, tira o som "abafado".</p>
+    </div>
+    <div class="ctl">
+      <label for="target">Volume final</label>
+      <select id="target">
+        <option value="-14">Redes sociais / YouTube (alto)</option>
+        <option value="-16" selected>Podcast (padrão)</option>
+        <option value="-19">Narração natural</option>
+      </select>
+      <p>Deixa todos os arquivos no mesmo nível.</p>
+    </div>
+  </div>
+  <div class="go">
+    <button class="primary" id="run" type="button" disabled>Aprimorar</button>
+    <div class="bar" id="bar"><i id="barI"></i></div>
+    <p class="stage" id="stage" role="status">Escolha um arquivo para começar.</p>
+  </div>
+</section>
+
+<style>
+.result{display:none;padding-block:14px 8px}
+.result.on{display:block}
+.player{display:flex;flex-wrap:wrap;align-items:center;gap:12px;background:var(--panel);border-radius:18px;padding:14px}
+.play{width:56px;height:56px;padding:0;border-radius:50%;background:var(--sky);color:var(--bg);display:grid;place-items:center;flex:none}
+.time{font-variant-numeric:tabular-nums;color:var(--mute);font-size:14px}
+.ab{display:flex;background:var(--bg);border-radius:999px;padding:4px;margin-left:auto}
+.ab button{min-height:40px;padding:0 16px;background:transparent;color:var(--mute)}
+.ab button[aria-pressed=true]{background:var(--pink);color:#fff}
+.seek{flex:1 1 100%;order:5}
+.dl{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:14px}
+.dl .primary{font-size:17px}
+.dl small{color:var(--mute)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:12px;margin-top:16px}
+.stats div{border-top:1px solid var(--line);padding-top:8px}
+.stats b{display:block;font-size:26px;font-weight:300;color:var(--sky)}
+.stats span{font-size:13px;color:var(--mute)}
+audio{display:none}
+</style>
+<section class="wrap result" id="result" aria-label="Resultado">
+  <div class="player">
+    <button class="play" id="play" type="button" aria-label="Tocar"><svg id="playIco" width="22" height="22" viewBox="0 0 22 22"><path d="M6 3l13 8-13 8z" fill="currentColor"/></svg></button>
+    <span class="time" id="time">0:00 / 0:00</span>
+    <div class="ab" role="group" aria-label="Comparar">
+      <button type="button" id="abO" aria-pressed="false">Original</button>
+      <button type="button" id="abE" aria-pressed="true">Aprimorado</button>
+    </div>
+    <input class="seek" type="range" id="seek" min="0" max="1000" value="0" aria-label="Posição">
+  </div>
+  <div class="dl">
+    <button class="primary" id="save" type="button">Baixar MP3</button>
+    <small id="saveMsg"></small>
+  </div>
+  <div class="stats" id="stats"></div>
+  <audio id="aO" preload="auto"></audio><audio id="aE" preload="auto"></audio>
+</section>
+
+<style>
+.how{background:var(--deep);margin-top:34px;padding:30px 0 40px;border-top:1px solid var(--line)}
+.how h2{font-size:clamp(26px,5vw,36px)}
+.steps{display:grid;gap:10px;margin-top:18px}
+.steps div{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;align-items:start}
+.steps em{font-style:normal;width:34px;height:34px;border-radius:10px;background:var(--panel);color:var(--sky);display:grid;place-items:center;font-weight:700;grid-row:span 2}
+.steps b{font-weight:600}
+.steps span{color:var(--mute);font-size:15px}
+.how .note{margin-top:22px;color:var(--mute);font-size:14px;max-width:70ch}
+</style>
+<section class="how">
+ <div class="wrap">
+  <h2>O que acontece com o seu áudio</h2>
+  <div class="steps" id="steps"></div>
+  <p class="note">A remoção de ruído usa o RNNoise, uma rede neural de código aberto que roda direto no navegador. O arquivo é processado no próprio aparelho e não é enviado para nenhum servidor.</p>
+ </div>
+</section>
+
+<script>
+{
+const RNN_URL='https://cdn.jsdelivr.net/npm/@shiguredo/rnnoise-wasm@2025.1.5/dist/rnnoise.js';
+const LAME_URL='https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js';
+const SR=48000, FR=480;
+const $=id=>document.getElementById(id);
+
+const STEPS=[
+ ['Corte de graves','Tira ronco, vento e batidas no microfone abaixo de 75 Hz.'],
+ ['IA remove o ruído','A rede neural separa a voz do fundo, 10 milissegundos por vez.'],
+ ['Silêncio limpo','Nos trechos sem fala, o fundo restante é abaixado suavemente.'],
+ ['Equalização de voz','Menos som abafado, mais clareza e brilho.'],
+ ['Compressão','Partes baixas e altas da fala ficam mais parelhas.'],
+ ['Volume e limitador','Ajusta ao volume escolhido sem estourar o som.']];
+$('steps').innerHTML=STEPS.map((s,i)=>`<div><em>${i+1}</em><b>${s[0]}</b><span>${s[1]}</span></div>`).join('');
+
+let file=null, orig=null, enh=null, mp3Blob=null, urlO=null, urlE=null, which='E', busy=false;
+let rnnLib=null;
+
+const fmt=s=>{s=Math.max(0,s|0);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const sleep=()=>new Promise(r=>setTimeout(r,0));
+const setStage=(t,p)=>{$('stage').textContent=t;if(p!=null){$('bar').classList.add('on');$('barI').style.width=(p*100).toFixed(1)+'%'}};
+
+for(const id of ['clean','bright']){const e=$(id);e.addEventListener('input',()=>{$(id+'V').textContent=e.value+'%'})}
+
+// ---------- arquivo ----------
+const inp=$('inp'), drop=$('drop');
+inp.addEventListener('change',()=>inp.files[0]&&pick(inp.files[0]));
+$('swap').addEventListener('click',()=>inp.click());
+drop.addEventListener('dragover',e=>{e.preventDefault();drop.classList.add('over')});
+drop.addEventListener('dragleave',()=>drop.classList.remove('over'));
+drop.addEventListener('drop',e=>{e.preventDefault();drop.classList.remove('over');e.dataTransfer.files[0]&&pick(e.dataTransfer.files[0])});
+
+async function pick(f){
+  if(busy)return;
+  file=f; enh=null; mp3Blob=null; $('result').classList.remove('on'); stopAll();
+  $('fname').textContent=f.name; $('finfo').textContent=(f.size/1048576).toFixed(1)+' MB · lendo…';
+  $('fileBox').classList.add('on'); drop.style.display='none';
+  $('run').disabled=true; setStage('Lendo o arquivo…');
+  try{
+    const buf=await f.arrayBuffer();
+    const oc=new OfflineAudioContext(1,1,SR);
+    const ab=await oc.decodeAudioData(buf);
+    if(ab.duration>1800) throw new Error('long');
+    const n=ab.length, m=new Float32Array(n), ch=ab.numberOfChannels;
+    for(let c=0;c<ch;c++){const d=ab.getChannelData(c);for(let i=0;i<n;i++)m[i]+=d[i]/ch}
+    orig=m;
+    $('finfo').textContent=(f.size/1048576).toFixed(1)+' MB · '+fmt(ab.duration)+(ch>1?' · estéreo':' · mono');
+    draw(); $('run').disabled=false; setStage('Pronto. Toque em Aprimorar.');
+  }catch(err){
+    orig=null; draw();
+    setStage(err.message==='long'?'Esse arquivo passa de 30 minutos. Corte em partes menores.':'Não consegui ler esse arquivo. Tente WAV, MP3, M4A ou MP4.');
+  }
+}
+
+// ---------- gravador ----------
+let mr=null, chunks=[], stream=null, recT0=0, recTimer=null, actx=null, raf=0;
+$('recBtn').addEventListener('click',()=>mr&&mr.state==='recording'?stopRec():startRec());
+async function startRec(){
+  if(busy)return;
+  if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){$('recS').textContent='Este navegador não grava áudio. Use o Chrome ou envie um arquivo.';return}
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false,channelCount:1}});
+  }catch(e){$('recS').textContent='Sem acesso ao microfone. Libere a permissão do microfone para este site no navegador.';return}
+  const type=['audio/webm;codecs=opus','audio/mp4','audio/webm','audio/ogg'].find(t=>MediaRecorder.isTypeSupported(t))||'';
+  mr=new MediaRecorder(stream,type?{mimeType:type,audioBitsPerSecond:128000}:{});
+  chunks=[];
+  mr.ondataavailable=e=>e.data.size&&chunks.push(e.data);
+  mr.onstop=()=>{
+    const t=mr.mimeType||type||'audio/webm', ext=/mp4/.test(t)?'m4a':/ogg/.test(t)?'ogg':'webm';
+    const d=new Date(), p=n=>String(n).padStart(2,'0');
+    const f=new File(chunks,`gravacao ${p(d.getDate())}-${p(d.getMonth()+1)} ${p(d.getHours())}h${p(d.getMinutes())}.${ext}`,{type:t});
+    stream.getTracks().forEach(k=>k.stop()); cancelAnimationFrame(raf); try{actx.close()}catch(e){}
+    $('rec').classList.remove('on'); $('recT').textContent='Gravar de novo'; $('recS').textContent='Toque no botão vermelho para uma nova gravação.';
+    $('recBtn').setAttribute('aria-label','Gravar voz');
+    pick(f);
+  };
+  mr.start(1000); recT0=Date.now();
+  $('rec').classList.add('on'); $('recBtn').setAttribute('aria-label','Parar gravação'); $('recS').textContent='Gravando… toque de novo para parar.';
+  const tick=()=>{const s=(Date.now()-recT0)/1000;$('recT').textContent='● '+fmt(s);if(s>=1800)stopRec()};
+  tick(); recTimer=setInterval(tick,250);
+  try{
+    actx=new AudioContext(); const an=actx.createAnalyser(); an.fftSize=1024; actx.createMediaStreamSource(stream).connect(an);
+    const buf=new Float32Array(an.fftSize);
+    const loop=()=>{an.getFloatTimeDomainData(buf);let m=0;for(const v of buf)m=Math.max(m,Math.abs(v));$('lvl').style.width=Math.min(100,Math.sqrt(m)*110)+'%';raf=requestAnimationFrame(loop)};
+    loop();
+  }catch(e){}
+}
+function stopRec(){clearInterval(recTimer); if(mr&&mr.state!=='inactive')mr.stop()}
+
+// ---------- processamento ----------
+const mode='local';
+try{localStorage.removeItem('vozlimpa-modo')}catch(e){}
+if($('brightBox'))$('brightBox').style.display='';
+
+$('run').addEventListener('click',()=>runLocal());
+
+function finish(target){
+  setPlayers(); draw(); showStats(speechRms(enh),target);
+  setStage('Pronto! Compare e baixe.',1);
+  $('result').classList.add('on');
+  $('result').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+async function runLocal(){
+  if(!orig||busy)return;
+  busy=true; $('run').disabled=true; stopAll();
+  const clean=$('clean').value/100, bright=$('bright').value/100, target=+$('target').value;
+  try{
+    if(!rnnLib){setStage('Carregando a IA (só na primeira vez)…',0.02); rnnLib=await (await import(RNN_URL)).Rnnoise.load();}
+    setStage('Cortando graves…',0.05);
+    let x=await render(orig,(c,s)=>{const h=c.createBiquadFilter();h.type='highpass';h.frequency.value=75;h.Q.value=.7;s.connect(h);return h});
+    // deixa a voz num volume bom para a IA (gravações baixas fazem a IA cortar sílabas)
+    {const r0=speechRms(x); const g0=r0<0?Math.min(31.6,Math.pow(10,(-23-r0)/20)):1; for(let i=0;i<x.length;i++)x[i]=Math.max(-1,Math.min(1,x[i]*g0));}
+
+    // IA
+    const st=rnnLib.createDenoiseState(), n=x.length, nf=Math.ceil(n/FR)+1;
+    const wet=new Float32Array(nf*FR), vad=new Float32Array(nf), fr=new Float32Array(FR);
+    for(let f=0;f<nf;f++){
+      const o=f*FR;
+      for(let i=0;i<FR;i++){const k=o+i;fr[i]=k<n?x[k]*32768:0}
+      vad[f]=st.processFrame(fr);
+      for(let i=0;i<FR;i++)wet[o+i]=fr[i]/32768;
+      if(f%400===0){setStage('IA removendo o ruído… '+Math.round(f/nf*100)+'%',0.08+0.5*f/nf);await sleep()}
+    }
+    st.destroy();
+    // RNNoise atrasa 1 quadro (10 ms): alinhar
+    const y=new Float32Array(n);
+    const keep=0.06+0.24*(1-clean);   // um pouco do som original disfarça falhas da IA
+    for(let i=0;i<n;i++)y[i]=wet[i+FR]*(1-keep)+x[i]*keep;
+
+    // portão suave guiado pela IA (detector de voz), com antecipação e espera
+    // para não cortar começo nem final das palavras
+    setStage('Limpando os silêncios…',0.6); await sleep();
+    const depth=Math.pow(10,-(15*clean)/20), HOLD=25, LOOK=6;
+    let g=1, hold=0;
+    const att=1-Math.exp(-1/(SR*0.01)), rel=1-Math.exp(-1/(SR*0.25));
+    for(let f=0;f<nf-1;f++){
+      let v=0; for(let k=1;k<=LOOK;k++)v=Math.max(v,vad[Math.min(nf-1,f+k)]);
+      if(v>0.5)hold=HOLD; else if(hold>0)hold--;
+      const tgt=hold>0?1:v<0.15?depth:depth+(1-depth)*Math.min(1,(v-0.15)/0.35);
+      const o=f*FR;
+      for(let i=0;i<FR&&o+i<n;i++){g+=(tgt-g)*(tgt>g?att:rel);y[o+i]*=g}
+    }
+
+    // nível antes da compressão
+    let r=speechRms(y); const pre=r<0?Math.pow(10,(-20-r)/20):1;
+    for(let i=0;i<n;i++)y[i]*=pre;
+
+    setStage('Equalizando e comprimindo…',0.66); await sleep();
+    let z=await render(y,(c,s)=>{
+      const mud=c.createBiquadFilter();mud.type='peaking';mud.frequency.value=250;mud.Q.value=1;mud.gain.value=-2.5;
+      const box=c.createBiquadFilter();box.type='peaking';box.frequency.value=600;box.Q.value=1.4;box.gain.value=-1.2;
+      const pr=c.createBiquadFilter();pr.type='peaking';pr.frequency.value=3200;pr.Q.value=.8;pr.gain.value=1+5*bright;
+      const air=c.createBiquadFilter();air.type='highshelf';air.frequency.value=9000;air.gain.value=4*bright;
+      const ds=c.createBiquadFilter();ds.type='peaking';ds.frequency.value=7000;ds.Q.value=3;ds.gain.value=-1.5-2*bright;
+      const cp=c.createDynamicsCompressor();cp.threshold.value=-28;cp.knee.value=8;cp.ratio.value=3.2;cp.attack.value=.006;cp.release.value=.18;
+      s.connect(mud);mud.connect(box);box.connect(pr);pr.connect(air);air.connect(ds);ds.connect(cp);return cp;
+    });
+
+    setStage('Ajustando o volume…',0.74); await sleep();
+    r=speechRms(z); const lg=r<0?Math.pow(10,(target-r)/20):1;   // RMS da fala ≈ LUFS
+    for(let i=0;i<n;i++)z[i]*=lg;
+    limit(z,Math.pow(10,-1/20));
+    enh=z;
+
+    setStage('Gerando MP3…',0.78);
+    mp3Blob=await toMp3(enh,p=>setStage('Gerando MP3… '+Math.round(p*100)+'%',0.78+0.2*p));
+    finish(target);
+  }catch(err){
+    console.error(err);
+    setStage(rnnLib?'Algo deu errado no processamento. Tente outro arquivo.':'Não consegui carregar a IA. Confira a internet e tente de novo.');
+  }
+  busy=false; $('run').disabled=false;
+}
+
+async function render(data,chain){
+  const c=new OfflineAudioContext(1,data.length,SR), b=c.createBuffer(1,data.length,SR);
+  b.copyToChannel(data,0);
+  const s=c.createBufferSource(); s.buffer=b;
+  chain(c,s).connect(c.destination); s.start();
+  return (await c.startRendering()).getChannelData(0).slice();
+}
+
+// RMS em dB só dos blocos com fala (portão de -50 dB e relativo -10 dB)
+function speechRms(d){
+  const B=SR*0.4|0, e=[];
+  for(let o=0;o+B<=d.length;o+=B/2|0){let s=0;for(let i=o;i<o+B;i++)s+=d[i]*d[i];const db=10*Math.log10(s/B+1e-12);if(db>-50)e.push(s/B)}
+  if(!e.length)return 0;
+  let m=e.reduce((a,b)=>a+b,0)/e.length; const thr=m*0.1;
+  const f=e.filter(v=>v>thr); m=f.reduce((a,b)=>a+b,0)/f.length;
+  return 10*Math.log10(m+1e-12);
+}
+
+// limitador com antecipação de 5 ms
+function limit(d,ceil){
+  const n=d.length, L=SR*0.005|0, need=new Float32Array(n);
+  for(let i=0;i<n;i++){const a=Math.abs(d[i]);need[i]=a>ceil?ceil/a:1}
+  const q=new Int32Array(n); let h=0,t=0, g=1; const rel=1/(SR*0.08);
+  const out=new Float32Array(n);
+  for(let i=0;i<n+L;i++){
+    if(i<n){while(t>h&&need[q[t-1]]>=need[i])t--;q[t++]=i}
+    const j=i-L; if(j<0)continue;
+    while(q[h]<j-L)h++;
+    const m=need[q[h]];
+    g=m<g?m:Math.min(m,g+rel);
+    out[j]=d[j]*g;
+  }
+  d.set(out);
+}
+
+function loadScript(u){return new Promise((ok,no)=>{if(window.lamejs)return ok();const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
+async function toMp3(d,prog){
+  await loadScript(LAME_URL);
+  const enc=new lamejs.Mp3Encoder(1,SR,192), n=d.length, B=1152*20, parts=[];
+  const pcm=new Int16Array(B);
+  for(let o=0;o<n;o+=B){
+    const len=Math.min(B,n-o);
+    for(let i=0;i<len;i++){const v=Math.max(-1,Math.min(1,d[o+i]));pcm[i]=v<0?v*32768:v*32767}
+    const out=enc.encodeBuffer(len===B?pcm:pcm.subarray(0,len)); if(out.length)parts.push(new Uint8Array(out));
+    if((o/B)%25===0){prog(o/n);await sleep()}
+  }
+  const e=enc.flush(); if(e.length)parts.push(new Uint8Array(e));
+  return new Blob(parts,{type:'audio/mpeg'});
+}
+
+function wav(d){
+  const n=d.length, b=new ArrayBuffer(44+n*2), v=new DataView(b);
+  const w=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};
+  w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
+  v.setUint32(24,SR,true);v.setUint32(28,SR*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
+  for(let i=0;i<n;i++){const s=Math.max(-1,Math.min(1,d[i]));v.setInt16(44+i*2,s<0?s*32768:s*32767,true)}
+  return new Blob([b],{type:'audio/wav'});
+}
+
+function showStats(r,target){
+  const peak=a=>{let m=0;for(let i=0;i<a.length;i++){const v=Math.abs(a[i]);if(v>m)m=v}return 20*Math.log10(m+1e-9)};
+  const ro=speechRms(orig);
+  const rows=[[ ro.toFixed(0)+' dB','Volume original'],[target+' dB','Volume final'],[peak(enh).toFixed(1)+' dB','Pico máximo'],[fmt(enh.length/SR),'Duração']];
+  $('stats').innerHTML=rows.map(r=>`<div><b>${r[0]}</b><span>${r[1]}</span></div>`).join('');
+}
+
+// ---------- player A/B ----------
+const aO=$('aO'), aE=$('aE');
+function setPlayers(){
+  if(urlO)URL.revokeObjectURL(urlO); if(urlE)URL.revokeObjectURL(urlE);
+  urlO=URL.createObjectURL(wav(orig)); urlE=URL.createObjectURL(mp3Blob);
+  aO.src=urlO; aE.src=urlE; setWhich('E'); $('time').textContent='0:00 / '+fmt(enh.length/SR); $('seek').value=0;
+}
+const cur=()=>which==='E'?aE:aO;
+function setWhich(w){
+  const was=cur(), playing=!was.paused, t=was.currentTime;
+  which=w; $('abO').setAttribute('aria-pressed',w==='O'); $('abE').setAttribute('aria-pressed',w==='E');
+  const now=cur(); if(now!==was){was.pause(); try{now.currentTime=t}catch(e){} if(playing)now.play().catch(()=>{})}
+}
+$('abO').addEventListener('click',()=>setWhich('O'));
+$('abE').addEventListener('click',()=>setWhich('E'));
+$('play').addEventListener('click',()=>{const a=cur(); a.paused?a.play().catch(()=>{}):a.pause()});
+function stopAll(){aO.pause();aE.pause()}
+for(const a of [aO,aE]){
+  a.addEventListener('play',()=>ico(true)); a.addEventListener('pause',()=>ico(false)); a.addEventListener('ended',()=>ico(false));
+  a.addEventListener('timeupdate',()=>{if(a!==cur())return;const d=enh?enh.length/SR:0;$('time').textContent=fmt(a.currentTime)+' / '+fmt(d);$('seek').value=d?a.currentTime/d*1000:0;draw()});
+}
+$('seek').addEventListener('input',e=>{const d=enh.length/SR;try{cur().currentTime=e.target.value/1000*d}catch(x){};draw()});
+function ico(p){$('playIco').innerHTML=p?'<rect x="5" y="3" width="4" height="16" rx="1" fill="currentColor"/><rect x="13" y="3" width="4" height="16" rx="1" fill="currentColor"/>':'<path d="M6 3l13 8-13 8z" fill="currentColor"/>';$('play').setAttribute('aria-label',p?'Pausar':'Tocar')}
+
+// ---------- download ----------
+$('save').addEventListener('click',()=>{
+  if(!mp3Blob)return;
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(mp3Blob);
+  a.download=(file?.name||'audio').replace(/\.[^.]+$/,'')+' - voz limpa.mp3';
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),20000);
+  $('saveMsg').textContent='Download iniciado.';
+});
+
+// ---------- forma de onda ----------
+const cv=$('cv');
+function draw(){
+  const W=cv.clientWidth, H=cv.clientHeight, dpr=devicePixelRatio||1;
+  if(cv.width!==W*dpr){cv.width=W*dpr;cv.height=H*dpr}
+  const c=cv.getContext('2d'); c.setTransform(dpr,0,0,dpr,0,0); c.clearRect(0,0,W,H);
+  $('waveEmpty').style.display=orig?'none':'grid';
+  if(!orig)return;
+  const mid=H/2, bars=Math.floor(W/3);
+  const peaks=d=>{const p=new Float32Array(bars),s=d.length/bars;let mx=1e-6;for(let b=0;b<bars;b++){let m=0;const e=Math.min(d.length,(b+1)*s|0);for(let i=b*s|0;i<e;i+=4){const v=Math.abs(d[i]);if(v>m)m=v}p[b]=m;if(m>mx)mx=m}return p.map(v=>v/mx)};
+  const po=draw.po&&draw.po.src===orig&&draw.po.n===bars?draw.po.p:(draw.po={src:orig,n:bars,p:peaks(orig)}).p;
+  c.fillStyle='#3e6c96';
+  for(let b=0;b<bars;b++){const h=Math.max(1.5,po[b]*(H*0.46));c.fillRect(b*3,mid-h,2,h*2)}
+  if(enh){
+    const pe=draw.pe&&draw.pe.src===enh&&draw.pe.n===bars?draw.pe.p:(draw.pe={src:enh,n:bars,p:peaks(enh)}).p;
+    const sc=0.75;
+    c.fillStyle='#ff5c8a';
+    for(let b=0;b<bars;b++){const h=Math.max(1,pe[b]*(H*0.46)*sc);c.fillRect(b*3,mid-h,2,h*2)}
+    const a=cur(), x=a.currentTime/(enh.length/SR)*W;
+    c.fillStyle='#8fd3ff'; c.fillRect(Math.min(W-2,x),0,2,H);
+  }
+}
+const ro=new ResizeObserver(draw); ro.observe(cv);
+}
+</script>
+</body>
+</html>
