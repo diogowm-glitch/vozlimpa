@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Spot ao vivo · Voz Limpa</title>
+<script src="/auth.js"></script>
+<script>VL.exigirLogin().then(function(a){var n=document.getElementById("vlQuem");if(n)n.textContent=(a.perfil.nome||a.user.email.split("@")[0]);var g=document.getElementById("vlAdm");if(g&&a.perfil.papel==="admin")g.hidden=false;});</script>
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#f4f5f7;--card:#fff;--line:#e3e5e8;--ink:#3c3c3c;--navy:#1e2458;--mute:#757575;--blue:#177ee5;--blue2:#136dc5;--dark:#3c3c3c;--soft:#eaf3fd}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+h1,h2{line-height:1.1;margin:0;color:var(--navy)}
+.wrap{max-width:1000px;margin:0 auto;padding:0 18px}
+button,select,input{font:inherit}
+button{min-height:44px;border-radius:8px;border:0;cursor:pointer;font-weight:700;padding:0 22px}
+button:focus-visible,input:focus-visible,select:focus-visible,label:focus-within,a:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px}
+.sec-h{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:800;color:var(--ink);padding-bottom:10px;border-bottom:2px solid var(--line);position:relative;margin:0 0 16px}
+.sec-h::before{content:"";width:4px;height:20px;border-radius:2px;background:var(--blue)}
+.sec-h::after{content:"";position:absolute;left:0;bottom:-2px;width:56px;height:2px;background:var(--blue)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.topo{background:#f6f6f6 radial-gradient(circle at 50% 50%,transparent 0 38px,rgba(23,126,229,.18) 39px,transparent 40px,transparent 58px,rgba(23,126,229,.15) 59px,transparent 60px,transparent 84px,rgba(23,126,229,.12) 85px,transparent 86px,transparent 118px,rgba(23,126,229,.1) 119px,transparent 120px,transparent 160px,rgba(23,126,229,.08) 161px,transparent 162px,transparent 210px,rgba(23,126,229,.07) 211px,transparent 212px)}
+.topo .wrap{display:flex;align-items:center;gap:14px;min-height:84px}
+.marca{display:flex;align-items:center;gap:12px;text-decoration:none}
+.marca svg{flex:none}
+.marca b{display:block;font-size:26px;font-weight:800;color:var(--navy);line-height:1}
+.marca small{display:block;color:var(--navy);font-weight:600;font-size:13px;letter-spacing:.2px}
+.quem{margin-left:auto;display:flex;align-items:center;gap:10px;font-size:14px;color:var(--mute);text-align:right}
+.quem button{min-height:38px;padding:0 16px;background:var(--dark);color:#fff;border-radius:999px}
+nav.menu{background:var(--blue)}
+nav.menu .wrap{display:flex;overflow-x:auto}
+nav.menu a{color:#fff;text-decoration:none;font-weight:600;padding:16px 14px;white-space:nowrap}
+nav.menu a[aria-current]{background:var(--blue2)}
+nav.menu a:hover{background:var(--blue2)}
+.hero{padding-block:26px 6px}
+.hero h1{font-size:clamp(30px,7vw,46px);font-weight:800}
+.hero p{margin:12px 0 0;max-width:62ch;color:var(--ink)}
+.chip{display:inline-block;background:var(--blue);color:#fff;font-weight:800;font-size:13px;letter-spacing:.6px;text-transform:uppercase;border-radius:6px;padding:3px 10px;margin-bottom:12px}
+</style>
+<header>
+ <div class="topo">
+  <div class="wrap">
+   <a class="marca" href="/">
+    <svg width="44" height="52" viewBox="0 0 44 52" aria-hidden="true"><defs><linearGradient id="fg" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#e8251a"/><stop offset="1" stop-color="#ff9a1f"/></linearGradient></defs><path d="M22 2c3 8 14 13 14 27a14 14 0 0 1-28 0c0-7 4-11 6-15 1 4 3 6 5 6-1-7 1-13 3-18z" fill="url(#fg)"/><rect x="17" y="20" width="10" height="17" rx="5" fill="#fff"/><path d="M13 31a9 9 0 0 0 18 0M22 40v6M17 47h10" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>
+    <span><b>Voz Limpa</b><small>web rádio avivamento</small></span>
+   </a>
+   <span class="quem"><span id="vlQuem"></span><button type="button" onclick="VL.sair()">Sair</button></span>
+  </div>
+ </div>
+ <nav class="menu" aria-label="Principal"><div class="wrap"><a href="/">Limpar voz</a><a href="/spot.html" aria-current="page">Spot ao vivo</a><a id="vlAdm" href="/locutores.html" hidden>Locutores</a><a href="https://webradioavivamento.com/">Site da rádio</a></div></nav>
+ <div class="wrap hero">
+  <span class="chip">Spot ao vivo</span>
+  <h1>Grave spots com trilha e vinhetas, no estilo ao vivo.</h1>
+  <p>A trilha abaixa sozinha quando você fala, as vinhetas entram num toque, e no final a IA limpa a sua voz e entrega o spot pronto em MP3. Use fone de ouvido.</p>
+ </div>
+</header>
+
+<style>.primary{background:var(--blue);color:#fff;font-size:18px;min-height:52px;padding:0 30px}.primary:hover:not(:disabled){background:var(--blue2)}.chip{display:inline-block}</style>
+<style>
+.sec{margin-top:26px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{background:#fff;color:var(--blue);border:1px solid #c9d6e6;padding:0 16px}
+.btn.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+.btnD{background:var(--dark);color:#fff}
+.hint{font-size:13px;color:var(--mute);margin:8px 0 0}
+select,input[type=text]{height:44px;border-radius:8px;background:#fff;color:var(--ink);border:1px solid #cfd5dc;padding:0 10px;font-size:16px}
+input[type=range]{width:100%;height:40px;accent-color:var(--blue);margin:0}
+.lbl{display:flex;justify-content:space-between;gap:8px;font-weight:700;color:var(--navy);font-size:15px}
+.lbl output{color:var(--blue)}
+.pad{padding:16px}
+.grid2{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+.fileIn{position:absolute;opacity:0;width:1px;height:1px}
+</style>
+
+<section class="wrap sec" aria-label="Cliente">
+  <h2 class="sec-h">Cliente</h2>
+  <div class="card pad">
+    <div class="row">
+      <select id="perfil" aria-label="Cliente" style="flex:1 1 200px"></select>
+      <button class="btn" id="pNovo" type="button">Novo</button>
+      <button class="btn" id="pRen" type="button">Renomear</button>
+      <button class="btn" id="pDel" type="button">Excluir</button>
+    </div>
+    <p class="hint">Cada cliente guarda a própria trilha e as próprias vinhetas. Fica salvo neste aparelho.</p>
+  </div>
+</section>
+
+<style>
+.tracks{list-style:none;margin:12px 0 0;padding:0}
+.tracks li{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line)}
+.tracks li:first-child{border-top:0}
+.tracks li span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tracks li.now span{color:var(--blue);font-weight:800}
+.tracks li button{min-height:36px;padding:0 12px;background:transparent;color:var(--mute);font-weight:600}
+.tracks .vazio{color:var(--mute);font-size:14px}
+</style>
+<section class="wrap sec" aria-label="Trilha de fundo">
+  <h2 class="sec-h">Trilha de fundo</h2>
+  <div class="card pad">
+    <div class="row">
+      <label class="btn" style="display:inline-flex;align-items:center;min-height:44px;border-radius:8px;font-weight:700;cursor:pointer">
+        <input class="fileIn" type="file" id="addMus" accept="audio/*" multiple>+ Adicionar músicas
+      </label>
+      <button class="btn" id="shuf" type="button" aria-pressed="false">Aleatório</button>
+    </div>
+    <ul class="tracks" id="tracks"></ul>
+    <div class="grid2" style="margin-top:14px">
+      <div><div class="lbl"><label for="musVol">Volume da trilha</label><output id="musVolV">80%</output></div><input type="range" id="musVol" min="0" max="100" value="80"></div>
+      <div><div class="lbl"><label for="duck">Trilha enquanto você fala</label><output id="duckV">15%</output></div><input type="range" id="duck" min="0" max="60" value="15"></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.mesa{padding:16px}
+.console{display:flex;flex-wrap:wrap;align-items:center;gap:14px}
+.recBig{width:84px;height:84px;padding:0;border-radius:50%;background:linear-gradient(135deg,#8e44d6,#e0398f);border:4px solid #2a7be4;display:grid;place-items:center;flex:none;box-shadow:0 3px 10px rgba(0,0,0,.18)}
+.recBig i{width:28px;height:28px;border-radius:50%;background:#fff;transition:border-radius .2s}
+.recBig.on i{border-radius:5px}
+.recBig.on{animation:pulse 1.4s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 10px rgba(224,57,143,.22)}}
+.clock{flex:1 1 160px}
+.clock b{display:block;font-size:30px;font-weight:800;color:var(--navy);font-variant-numeric:tabular-nums;line-height:1.1}
+.clock small{color:var(--mute);font-size:13px}
+.onair{display:inline-block;border:2px solid #d0d4da;color:#9aa1aa;border-radius:6px;font-weight:800;font-size:12px;letter-spacing:1px;padding:1px 8px;margin-bottom:4px}
+.onair.on{border-color:#e5243b;color:#e5243b;box-shadow:0 0 10px rgba(229,36,59,.35)}
+.meter{position:relative;height:12px;border-radius:8px;background:#e1e4e8;overflow:hidden;margin-top:14px}
+.meter i{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,#4bd381,#177ee5 70%,#e5243b)}
+.meter s{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--navy)}
+.ctrls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+.ctrls button{min-height:56px;line-height:1.15;padding:6px}
+.ctrls small{display:block;font-weight:600;font-size:11px;opacity:.75}
+.falar{background:var(--blue);color:#fff;touch-action:none;user-select:none;-webkit-user-select:none}
+.falar.on{background:#e5243b}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px;background:#f0f2f5;border-radius:10px;padding:4px}
+.seg button{flex:1 1 140px;min-height:40px;background:transparent;color:var(--mute);border-radius:7px;font-size:14px}
+.seg button[aria-pressed=true]{background:#fff;color:var(--navy);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.carts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:16px}
+@media(min-width:700px){.carts{grid-template-columns:repeat(6,minmax(0,1fr))}.ctrls{grid-template-columns:repeat(3,minmax(0,180px))}}
+.cart{position:relative;min-height:64px;border-radius:10px;color:#fff;font-weight:800;font-size:14px;padding:8px 6px 18px;line-height:1.15;overflow:hidden;word-break:break-word}
+.cart kbd{position:absolute;right:6px;bottom:4px;font:600 11px Manrope,sans-serif;opacity:.8}
+.cart.vazio{background:#fff;color:var(--mute);border:2px dashed #cfd5dc;font-weight:600}
+.cart.tocando{outline:3px solid var(--navy);outline-offset:2px}
+.cart .pg{position:absolute;left:0;bottom:0;height:4px;background:rgba(255,255,255,.85);width:0}
+.edit .cart:not(.vazio)::after{content:"✎";position:absolute;left:6px;bottom:2px;font-size:13px}
+</style>
+<section class="wrap sec" aria-label="Mesa">
+  <h2 class="sec-h">Mesa ao vivo</h2>
+  <div class="card mesa">
+    <div class="console">
+      <button class="recBig" id="rec" type="button" aria-label="Gravar spot"><i></i></button>
+      <div class="clock">
+        <span class="onair" id="onair">NO AR</span>
+        <b id="clock">0:00</b>
+        <small id="recMsg">Coloque o fone de ouvido e toque para gravar.</small>
+      </div>
+      <button class="btn" id="micTest" type="button">Testar microfone</button>
+    </div>
+    <div class="meter" aria-hidden="true"><i id="lvl"></i><s id="thr"></s></div>
+
+    <div class="seg" role="group" aria-label="Como a trilha abaixa">
+      <button type="button" id="mAuto" aria-pressed="true">Abaixa pela minha voz</button>
+      <button type="button" id="mMan" aria-pressed="false">Só segurando Falar</button>
+    </div>
+    <div id="sensBox" style="margin-top:10px">
+      <div class="lbl"><label for="sens">Sensibilidade do microfone</label><output id="sensV">60%</output></div>
+      <input type="range" id="sens" min="0" max="100" value="60">
+      <p class="hint" style="margin:0">A trilha abaixa quando o medidor passa da linha escura.</p>
+    </div>
+
+    <div class="ctrls">
+      <button class="btnD" id="musBtn" type="button">▶ Trilha<small>tecla D</small></button>
+      <button class="falar" id="falar" type="button">Falar<small>segure · Espaço</small></button>
+      <button class="btn" id="nextBtn" type="button">Próxima<small>tecla N</small></button>
+    </div>
+
+    <div class="carts" id="carts"></div>
+    <div class="row" style="margin-top:12px">
+      <button class="btn" id="stopCarts" type="button">Parar vinhetas (Esc)</button>
+      <button class="btn" id="editBtn" type="button" aria-pressed="false">Editar botões</button>
+    </div>
+    <p class="hint" id="kbHint">No computador: R grava e para, D toca e pausa a trilha, 1 a 0, Q e W tocam as vinhetas.</p>
+  </div>
+</section>
+
+<style>
+dialog{border:0;border-radius:14px;padding:0;width:min(420px,calc(100% - 28px));box-shadow:0 12px 40px rgba(0,0,0,.25)}
+dialog::backdrop{background:rgba(20,24,40,.45)}
+dialog form{padding:18px;display:grid;gap:12px}
+dialog h3{margin:0;color:var(--navy);font-size:20px}
+dialog label{font-weight:700;color:var(--navy);font-size:14px}
+dialog input[type=text]{width:100%;margin-top:4px}
+.cores{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.cores button{width:40px;height:40px;min-height:40px;padding:0;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px #cfd5dc}
+.cores button[aria-pressed=true]{box-shadow:0 0 0 3px var(--navy)}
+.dlgFile{font-size:14px;color:var(--mute)}
+.dlgBtns{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+</style>
+<dialog id="dlg">
+  <form method="dialog" id="dlgForm">
+    <h3 id="dlgT">Botão</h3>
+    <div><label for="dNome">Nome</label><input type="text" id="dNome" maxlength="24" autocomplete="off"></div>
+    <div><label>Cor</label><div class="cores" id="dCores"></div></div>
+    <div><div class="lbl"><label for="dVol">Volume</label><output id="dVolV">100%</output></div><input type="range" id="dVol" min="10" max="150" value="100"></div>
+    <div>
+      <label class="btn" style="display:inline-flex;align-items:center;min-height:44px;border-radius:8px;cursor:pointer"><input class="fileIn" type="file" id="dFile" accept="audio/*">Escolher áudio</label>
+      <div class="dlgFile" id="dFileN">Nenhum áudio</div>
+    </div>
+    <div class="dlgBtns">
+      <button class="btn" id="dDel" type="button">Esvaziar</button>
+      <button class="btn" id="dCancel" type="button">Cancelar</button>
+      <button class="primary" id="dOk" type="button" style="min-height:44px;font-size:16px;padding:0 20px">Salvar</button>
+    </div>
+  </form>
+</dialog>
+
+<style>
+.res{display:none}
+.res.on{display:block}
+.player{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:14px}
+.play{width:60px;height:60px;padding:0;border-radius:50%;background:var(--dark);color:#fff;display:grid;place-items:center;flex:none;box-shadow:0 0 0 6px #f0f0f0,0 0 0 7px #d9e6f5}
+.time{font-variant-numeric:tabular-nums;color:var(--mute);font-size:14px}
+.seek{flex:1 1 100%}
+.prog{height:10px;border-radius:9px;background:#e1e4e8;overflow:hidden;margin-top:10px;display:none}
+.prog.on{display:block}
+.prog i{display:block;height:100%;width:0;background:var(--blue);transition:width .15s}
+.dl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+.dl .primary{background:linear-gradient(90deg,#4bd381,#13937c);border-radius:999px;font-size:17px}
+audio{display:none}
+</style>
+<section class="wrap sec res" id="res" aria-label="Spot pronto">
+  <h2 class="sec-h">Spot pronto</h2>
+  <p class="hint" id="resMsg" role="status" style="margin:0 0 8px"></p>
+  <div class="prog" id="prog"><i id="progI"></i></div>
+  <div id="resBody" hidden>
+    <div class="card player">
+      <button class="play" id="play" type="button" aria-label="Tocar"><svg id="playIco" width="22" height="22" viewBox="0 0 22 22"><path d="M6 3l13 8-13 8z" fill="currentColor"/></svg></button>
+      <span class="time" id="time">0:00 / 0:00</span>
+      <div class="seg" role="group" aria-label="O que ouvir" style="margin:0 0 0 auto;flex:0 1 300px">
+        <button type="button" id="vMix" aria-pressed="true">Spot completo</button>
+        <button type="button" id="vVoz" aria-pressed="false">Só a voz</button>
+      </div>
+      <input class="seek" type="range" id="seek" min="0" max="1000" value="0" aria-label="Posição">
+    </div>
+    <div class="grid2 card pad" style="margin-top:14px">
+      <div><div class="lbl"><label for="mixMus">Trilha no spot</label><output id="mixMusV">100%</output></div><input type="range" id="mixMus" min="0" max="200" value="100"></div>
+      <div><div class="lbl"><label for="mixCart">Vinhetas no spot</label><output id="mixCartV">100%</output></div><input type="range" id="mixCart" min="0" max="200" value="100"></div>
+    </div>
+    <div class="dl">
+      <button class="primary" id="save" type="button">Baixar spot em MP3</button>
+      <button class="btn" id="saveVoz" type="button">Baixar só a voz</button>
+      <small id="saveMsg" class="hint" style="margin:0"></small>
+    </div>
+  </div>
+  <audio id="aud" preload="auto"></audio>
+</section>
+
+<style>
+.how{margin-top:36px;padding:0 0 36px}
+.how ol{margin:0;padding-left:20px;display:grid;gap:8px}
+.how li::marker{color:var(--blue);font-weight:800}
+footer{background:#ececec;border-top:1px solid #d6d6d6}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;padding-block:24px}
+footer b{display:block;font-size:20px;font-weight:800;color:#111}
+footer span{color:var(--mute);font-size:14px}
+</style>
+<section class="how">
+ <div class="wrap">
+  <h2 class="sec-h">Como gravar um spot</h2>
+  <ol>
+    <li>Escolha o cliente, coloque a trilha e configure as vinhetas (toque em <b>Editar botões</b>).</li>
+    <li>Coloque o <b>fone de ouvido</b>, para a música não vazar no microfone.</li>
+    <li>Toque em gravar, solte a trilha e fale. A trilha abaixa sozinha enquanto você fala e quando uma vinheta toca.</li>
+    <li>Pare a gravação. A IA limpa a sua voz, acerta a trilha por baixo dela e entrega o spot em MP3.</li>
+  </ol>
+  <p class="hint" style="margin-top:16px">Máximo de 5 minutos por gravação. Tudo fica e é processado neste aparelho.</p>
+ </div>
+</section>
+
+<footer><div class="wrap"><div><b>Web Rádio Avivamento</b><span>O som que te faz FELIZ!</span></div><span>© 2026 Voz Limpa · Todos os direitos reservados.</span></div></footer>
+
+<script src="/motor.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const M=window.VL_MOTOR, SR=M.SR;
+const CORES=['#177ee5','#e0398f','#8e44d6','#13937c','#f08c00','#e5243b','#1e2458','#3c3c3c'];
+const KEYS=['1','2','3','4','5','6','7','8','9','0','Q','W'];
+const NB=KEYS.length, MAXREC=300;
+const fmt=s=>{s=Math.max(0,s|0);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+
+// ---------- banco local (IndexedDB) ----------
+let dbp=null;
+function db(){return dbp||(dbp=new Promise((ok,no)=>{const r=indexedDB.open('vozlimpa-spot',1);r.onupgradeneeded=()=>{const d=r.result;d.createObjectStore('arquivos');d.createObjectStore('perfis');d.createObjectStore('meta')};r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}))}
+async function tx(store,mode,fn){const d=await db();return new Promise((ok,no)=>{const t=d.transaction(store,mode),s=t.objectStore(store);const r=fn(s);t.oncomplete=()=>ok(r&&r.result);t.onerror=()=>no(t.error)})}
+const dbGet=(s,k)=>tx(s,'readonly',o=>o.get(k));
+const dbPut=(s,k,v)=>tx(s,'readwrite',o=>o.put(v,k));
+const dbDel=(s,k)=>tx(s,'readwrite',o=>o.delete(k));
+const dbAll=s=>tx(s,'readonly',o=>o.getAll());
+const dbKeys=s=>tx(s,'readonly',o=>o.getAllKeys());
+
+let perfil=null, perfis=[];
+const novoPerfil=nome=>({id:uid(),nome,trilhas:[],carts:Array.from({length:NB},()=>null)});
+async function carregarPerfis(){
+  const ks=await dbKeys('perfis'), vs=await dbAll('perfis');
+  perfis=vs.map((v,i)=>({...v,id:ks[i]}));
+  if(!perfis.length){const p=novoPerfil('Geral');await dbPut('perfis',p.id,p);perfis=[p]}
+  const atual=await dbGet('meta','perfil');
+  perfil=perfis.find(p=>p.id===atual)||perfis[0];
+  desenharPerfis();
+}
+const salvarPerfil=()=>dbPut('perfis',perfil.id,perfil);
+function desenharPerfis(){
+  const s=$('perfil'); s.textContent='';
+  perfis.slice().sort((a,b)=>a.nome.localeCompare(b.nome)).forEach(p=>{const o=document.createElement('option');o.value=p.id;o.textContent=p.nome;o.selected=p.id===perfil.id;s.appendChild(o)});
+  $('pDel').disabled=perfis.length<2;
+  desenharTrilhas(); desenharCarts();
+}
+$('perfil').addEventListener('change',async e=>{pararTudo();perfil=perfis.find(p=>p.id===e.target.value);await dbPut('meta','perfil',perfil.id);cache.clear();desenharPerfis()});
+$('pNovo').addEventListener('click',async()=>{const n=(prompt('Nome do cliente:')||'').trim().slice(0,40);if(!n)return;pararTudo();const p=novoPerfil(n);perfis.push(p);perfil=p;await salvarPerfil();await dbPut('meta','perfil',p.id);desenharPerfis()});
+$('pRen').addEventListener('click',async()=>{const n=(prompt('Novo nome:',perfil.nome)||'').trim().slice(0,40);if(!n)return;perfil.nome=n;await salvarPerfil();desenharPerfis()});
+$('pDel').addEventListener('click',async()=>{
+  if(perfis.length<2||!confirm('Excluir o cliente "'+perfil.nome+'" com a trilha e as vinhetas dele?'))return;
+  pararTudo();
+  const ids=[...perfil.trilhas.map(t=>t.arq),...perfil.carts.filter(Boolean).map(c=>c.arq)];
+  for(const id of ids)await dbDel('arquivos',id).catch(()=>{});
+  await dbDel('perfis',perfil.id); perfis=perfis.filter(p=>p!==perfil); perfil=perfis[0];
+  await dbPut('meta','perfil',perfil.id); desenharPerfis();
+});
+
+// ---------- áudio ao vivo ----------
+let ctx=null, musGain, duckGain, cartBus, tap=null, sink;
+function audio(){
+  if(ctx)return ctx;
+  const AC=window.AudioContext||window.webkitAudioContext;
+  try{ctx=new AC({sampleRate:SR,latencyHint:'interactive'})}catch(e){ctx=new AC()}
+  musGain=ctx.createGain(); duckGain=ctx.createGain(); cartBus=ctx.createGain();
+  musGain.connect(duckGain); duckGain.connect(ctx.destination); cartBus.connect(ctx.destination);
+  sink=ctx.createGain(); sink.gain.value=0; sink.connect(ctx.destination);
+  musGain.gain.value=$('musVol').value/100;
+  return ctx;
+}
+const cache=new Map();
+async function buffer(arq){
+  if(cache.has(arq))return cache.get(arq);
+  const rec=await dbGet('arquivos',arq); if(!rec)throw new Error('sem arquivo');
+  const p=audio().decodeAudioData(await rec.blob.arrayBuffer()); cache.set(arq,p);
+  if(cache.size>30)cache.delete(cache.keys().next().value);
+  return p;
+}
+
+// ---------- trilha ----------
+let mus=null, musIdx=0, musOff=0, musPlaying=false, shuffle=false;
+function desenharTrilhas(){
+  const ul=$('tracks'); ul.textContent='';
+  if(!perfil.trilhas.length){const li=document.createElement('li');li.className='vazio';li.textContent='Nenhuma música ainda.';ul.appendChild(li)}
+  perfil.trilhas.forEach((t,i)=>{
+    const li=document.createElement('li'); if(i===musIdx&&musPlaying)li.className='now';
+    const s=document.createElement('span'); s.textContent=(i+1)+'. '+t.nome;
+    const b=document.createElement('button'); b.type='button'; b.textContent='Remover'; b.setAttribute('aria-label','Remover '+t.nome);
+    b.onclick=async()=>{if(musPlaying&&i===musIdx)pararMusica();await dbDel('arquivos',t.arq).catch(()=>{});perfil.trilhas.splice(i,1);if(musIdx>=perfil.trilhas.length)musIdx=0;await salvarPerfil();desenharTrilhas()};
+    s.onclick=()=>{pararMusica();musIdx=i;musOff=0;tocarMusica()};
+    li.append(s,b); ul.appendChild(li);
+  });
+  $('musBtn').firstChild.textContent=musPlaying?'❚❚ Trilha':'▶ Trilha';
+}
+$('addMus').addEventListener('change',async e=>{
+  for(const f of e.target.files){const id=uid();await dbPut('arquivos',id,{blob:f,nome:f.name});perfil.trilhas.push({arq:id,nome:f.name.replace(/\.[^.]+$/,'')})}
+  e.target.value=''; await salvarPerfil(); desenharTrilhas();
+});
+$('shuf').addEventListener('click',e=>{shuffle=!shuffle;e.currentTarget.classList.toggle('on',shuffle);e.currentTarget.setAttribute('aria-pressed',shuffle)});
+async function tocarMusica(){
+  if(!perfil.trilhas.length){aviso('Adicione uma música na trilha de fundo.');return}
+  audio(); await ctx.resume();
+  const t=perfil.trilhas[musIdx]; let b;
+  try{b=await buffer(t.arq)}catch(e){aviso('Não consegui abrir a música "'+t.nome+'".');return}
+  const src=ctx.createBufferSource(), g=ctx.createGain(); src.buffer=b; src.connect(g); g.connect(musGain);
+  if(tap)g.connect(tapIn[0]);
+  const now=ctx.currentTime, off=musOff%b.duration;
+  g.gain.setValueAtTime(0,now); g.gain.linearRampToValueAtTime(1,now+0.25);
+  src.start(now,off);
+  const fim=b.duration-off, X=Math.min(2,fim/2);
+  g.gain.setValueAtTime(1,now+fim-X); g.gain.linearRampToValueAtTime(0,now+fim);
+  const m={src,g,t0:now-off,buf:b,idx:musIdx};
+  m.timer=setTimeout(()=>{if(mus===m){musIdx=proxima();musOff=0;mus=null;tocarMusica()}},Math.max(0,(fim-X)*1000));
+  src.onended=()=>{if(mus===m&&!m.parando){}};
+  if(mus)desligarMus(mus,X);
+  mus=m; musPlaying=true; desenharTrilhas();
+}
+const proxima=()=>{const n=perfil.trilhas.length;if(n<2)return 0;if(!shuffle)return (musIdx+1)%n;let k;do{k=Math.random()*n|0}while(k===musIdx);return k};
+function desligarMus(m,t=0.3){clearTimeout(m.timer);m.parando=true;const now=ctx.currentTime;try{m.g.gain.cancelScheduledValues(now);m.g.gain.setValueAtTime(m.g.gain.value,now);m.g.gain.linearRampToValueAtTime(0,now+t);m.src.stop(now+t+0.05)}catch(e){}}
+function pararMusica(){if(!mus)return;musOff=ctx.currentTime-mus.t0;desligarMus(mus);mus=null;musPlaying=false;desenharTrilhas()}
+function alternarMusica(){musPlaying?pararMusica():tocarMusica()}
+$('musBtn').addEventListener('click',alternarMusica);
+$('nextBtn').addEventListener('click',()=>{if(!perfil.trilhas.length)return;const was=musPlaying;musIdx=proxima();musOff=0;if(was){const m=mus;mus=null;if(m)desligarMus(m,1);musPlaying=false;tocarMusica()}else desenharTrilhas()});
+$('musVol').addEventListener('input',e=>{$('musVolV').textContent=e.target.value+'%';if(ctx)musGain.gain.setTargetAtTime(e.target.value/100,ctx.currentTime,0.05)});
+$('duck').addEventListener('input',e=>{$('duckV').textContent=e.target.value+'%';atualizarDuck(true)});
+
+// ---------- vinhetas ----------
+let editando=false, tocandoC=new Map();
+function desenharCarts(){
+  const g=$('carts'); g.textContent=''; g.classList.toggle('edit',editando);
+  perfil.carts.forEach((c,i)=>{
+    const b=document.createElement('button'); b.type='button'; b.className='cart'+(c?'':' vazio')+(tocandoC.has(i)?' tocando':'');
+    if(c)b.style.background=c.cor;
+    b.append(document.createTextNode(c?c.nome:(editando?'+ Configurar':'Vazio')));
+    const k=document.createElement('kbd'); k.textContent=KEYS[i]; b.appendChild(k);
+    const p=document.createElement('span'); p.className='pg'; b.appendChild(p);
+    b.setAttribute('aria-label',(c?c.nome:'Botão vazio')+', tecla '+KEYS[i]);
+    b.onclick=()=>editando||!c?abrirDlg(i):tocarCart(i);
+    b.oncontextmenu=e=>{e.preventDefault();abrirDlg(i)};
+    g.appendChild(b);
+  });
+}
+async function tocarCart(i){
+  const c=perfil.carts[i]; if(!c)return;
+  audio(); await ctx.resume();
+  let b; try{b=await buffer(c.arq)}catch(e){aviso('Não consegui abrir a vinheta "'+c.nome+'".');return}
+  if(tocandoC.has(i))pararCart(i);
+  const src=ctx.createBufferSource(), g=ctx.createGain(); src.buffer=b; g.gain.value=c.vol/100;
+  src.connect(g); g.connect(cartBus); if(tap)g.connect(tapIn[1]);
+  const item={src,g,t0:ctx.currentTime,dur:b.duration}; tocandoC.set(i,item);
+  src.onended=()=>{if(tocandoC.get(i)===item){tocandoC.delete(i);marcarCart(i);atualizarDuck()}};
+  src.start(); marcarCart(i); atualizarDuck(); animarCarts();
+}
+function pararCart(i){const it=tocandoC.get(i);if(!it)return;tocandoC.delete(i);const now=ctx.currentTime;try{it.g.gain.setTargetAtTime(0,now,0.03);it.src.stop(now+0.15)}catch(e){}marcarCart(i);atualizarDuck()}
+function pararCarts(){[...tocandoC.keys()].forEach(pararCart)}
+function marcarCart(i){const b=$('carts').children[i];if(b)b.classList.toggle('tocando',tocandoC.has(i))}
+let animando=false;
+function animarCarts(){if(animando)return;animando=true;const f=()=>{const bs=$('carts').children;for(let i=0;i<NB;i++){const it=tocandoC.get(i),p=bs[i]&&bs[i].querySelector('.pg');if(p)p.style.width=it?Math.min(100,(ctx.currentTime-it.t0)/it.dur*100)+'%':'0'}if(tocandoC.size)requestAnimationFrame(f);else animando=false};f()}
+$('stopCarts').addEventListener('click',pararCarts);
+$('editBtn').addEventListener('click',e=>{editando=!editando;e.currentTarget.classList.toggle('on',editando);e.currentTarget.setAttribute('aria-pressed',editando);e.currentTarget.textContent=editando?'Concluir edição':'Editar botões';desenharCarts()});
+
+// diálogo do botão
+let dIdx=-1, dCor=CORES[0], dArqNovo=null;
+$('dCores').innerHTML=CORES.map(c=>`<button type="button" style="background:${c}" data-c="${c}" aria-label="Cor ${c}"></button>`).join('');
+$('dCores').addEventListener('click',e=>{const c=e.target.dataset.c;if(!c)return;dCor=c;[...$('dCores').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===c))});
+$('dVol').addEventListener('input',e=>$('dVolV').textContent=e.target.value+'%');
+$('dFile').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;dArqNovo=f;$('dFileN').textContent=f.name;if(!$('dNome').value)$('dNome').value=f.name.replace(/\.[^.]+$/,'').slice(0,24)});
+function abrirDlg(i){
+  dIdx=i; dArqNovo=null; const c=perfil.carts[i];
+  $('dlgT').textContent='Botão '+KEYS[i]; $('dNome').value=c?c.nome:''; dCor=c?c.cor:CORES[i%CORES.length];
+  $('dVol').value=c?c.vol:100; $('dVolV').textContent=$('dVol').value+'%';
+  $('dFileN').textContent=c?(c.arqNome||'Áudio salvo'):'Nenhum áudio'; $('dFile').value='';
+  [...$('dCores').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===dCor));
+  $('dDel').hidden=!c; $('dlg').showModal();
+}
+$('dCancel').addEventListener('click',()=>$('dlg').close());
+$('dDel').addEventListener('click',async()=>{const c=perfil.carts[dIdx];if(c){pararCart(dIdx);await dbDel('arquivos',c.arq).catch(()=>{});cache.delete(c.arq)}perfil.carts[dIdx]=null;await salvarPerfil();$('dlg').close();desenharCarts()});
+$('dOk').addEventListener('click',async()=>{
+  const c=perfil.carts[dIdx];
+  if(!c&&!dArqNovo){$('dFileN').textContent='Escolha um áudio para este botão.';return}
+  let arq=c&&c.arq, arqNome=c&&c.arqNome;
+  if(dArqNovo){if(arq){await dbDel('arquivos',arq).catch(()=>{});cache.delete(arq)}arq=uid();arqNome=dArqNovo.name;await dbPut('arquivos',arq,{blob:dArqNovo,nome:dArqNovo.name})}
+  perfil.carts[dIdx]={arq,arqNome,nome:($('dNome').value.trim()||'Vinheta').slice(0,24),cor:dCor,vol:+$('dVol').value};
+  await salvarPerfil(); $('dlg').close(); desenharCarts();
+});
+
+// ---------- microfone, detector de voz e "abaixar" ----------
+let stream=null, micSrc=null, an=null, modo='auto', falando=false, vozAt=false, vozHold=0, vadTimer=0;
+async function abrirMic(){
+  if(stream)return true;
+  audio(); await ctx.resume();
+  try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false,channelCount:1}})}
+  catch(e){aviso('Sem acesso ao microfone. Libere a permissão do microfone para este site.');return false}
+  micSrc=ctx.createMediaStreamSource(stream); an=ctx.createAnalyser(); an.fftSize=1024; micSrc.connect(an);
+  const buf=new Float32Array(an.fftSize);
+  vadTimer=setInterval(()=>{
+    an.getFloatTimeDomainData(buf); let s=0,m=0; for(const v of buf){s+=v*v;if(Math.abs(v)>m)m=Math.abs(v)}
+    const db=10*Math.log10(s/buf.length+1e-12);
+    $('lvl').style.width=Math.max(0,Math.min(100,(db+70)/70*100))+'%';
+    const on=db>limiar();
+    if(on){vozHold=18}else if(vozHold>0)vozHold--;
+    const at=vozHold>0; if(at!==vozAt){vozAt=at;atualizarDuck()}
+  },20);
+  $('micTest').textContent='Microfone ligado'; $('micTest').disabled=true;
+  return true;
+}
+const limiar=()=>-30-($('sens').value/100)*30;   // sensibilidade 0% = -30 dB, 100% = -60 dB
+function marcarLimiar(){$('thr').style.left=((limiar()+70)/70*100)+'%'}
+$('sens').addEventListener('input',e=>{$('sensV').textContent=e.target.value+'%';marcarLimiar()}); marcarLimiar();
+$('micTest').addEventListener('click',abrirMic);
+function atualizarDuck(forcar){
+  if(!ctx)return;
+  const voz=modo==='auto'?vozAt:falando;
+  const baixo=voz||tocandoC.size>0, alvo=baixo?$('duck').value/100:1;
+  duckGain.gain.setTargetAtTime(alvo,ctx.currentTime,baixo?0.04:0.35);
+  $('onair').classList.toggle('on',voz);
+}
+function setModo(m){modo=m;$('mAuto').setAttribute('aria-pressed',m==='auto');$('mMan').setAttribute('aria-pressed',m==='man');$('sensBox').hidden=m!=='auto';atualizarDuck()}
+$('mAuto').addEventListener('click',()=>setModo('auto'));
+$('mMan').addEventListener('click',()=>setModo('man'));
+function falar(on){if(on===falando)return;falando=on;$('falar').classList.toggle('on',on);if(gravando)ptt.push([amostraAgora(),on]);atualizarDuck()}
+const fb=$('falar');
+fb.addEventListener('pointerdown',e=>{e.preventDefault();fb.setPointerCapture(e.pointerId);falar(true)});
+for(const ev of ['pointerup','pointercancel','lostpointercapture'])fb.addEventListener(ev,()=>falar(false));
+fb.addEventListener('contextmenu',e=>e.preventDefault());
+
+// ---------- gravação (captura voz, trilha e vinhetas separadas) ----------
+const TAP_SRC=`class Tap extends AudioWorkletProcessor{
+  constructor(){super();this.on=false;this.B=4096;this.n=0;this.b=[0,1,2].map(()=>new Float32Array(this.B));
+    this.port.onmessage=e=>{if(e.data==='start'){this.on=true;this.n=0;this.port.postMessage({start:currentFrame})}
+      else if(e.data==='stop'){this.flush();this.on=false;this.port.postMessage({fim:true})}}}
+  flush(){if(!this.n)return;this.port.postMessage({c:this.b.map(x=>x.slice(0,this.n))});this.n=0}
+  process(ins){if(!this.on)return true;
+    for(let k=0;k<3;k++){const ch=ins[k]||[],o=this.b[k],L=ch.length,len=ch[0]?ch[0].length:128;
+      for(let i=0;i<len;i++){let s=0;for(let c=0;c<L;c++)s+=ch[c][i];o[this.n+i]=L?s/L:0}}
+    this.n+=ins[0]&&ins[0][0]?ins[0][0].length:128; if(this.n+128>this.B)this.flush(); return true}}
+registerProcessor('vl-tap',Tap);`;
+let tapIn=[], gravando=false, partes=[], startFrame=0, ptt=[], recT0=0, recTimer=0, fimRec=null;
+function amostraAgora(){return Math.max(0,Math.round(ctx.currentTime*ctx.sampleRate)-startFrame)}
+async function prepararTap(){
+  if(tap)return;
+  const url=URL.createObjectURL(new Blob([TAP_SRC],{type:'application/javascript'}));
+  await ctx.audioWorklet.addModule(url);
+  tap=new AudioWorkletNode(ctx,'vl-tap',{numberOfInputs:3,numberOfOutputs:1,outputChannelCount:[1]});
+  tapIn=[0,1,2].map(k=>{const g=ctx.createGain();g.connect(tap,0,k);return g});
+  tap.connect(sink);
+  micSrc.connect(tapIn[2]);
+  if(mus)mus.g.connect(tapIn[0]);
+  for(const it of tocandoC.values())it.g.connect(tapIn[1]);
+  tap.port.onmessage=e=>{const d=e.data;if(d.start!=null)startFrame=d.start;else if(d.c)partes.push(d.c);else if(d.fim&&fimRec)fimRec()};
+}
+$('rec').addEventListener('click',()=>gravando?pararGravacao():gravar());
+async function gravar(){
+  if(processando)return;
+  if(!window.AudioWorkletNode){aviso('Este navegador não grava no modo Spot. Use o Chrome atualizado.');return}
+  if(!await abrirMic())return;
+  try{await prepararTap()}catch(e){console.error(e);aviso('Não consegui iniciar o gravador neste navegador.');return}
+  partes=[]; ptt=falando?[[0,true]]:[]; gravando=true; recT0=Date.now(); modoGravado=modo;
+  tap.port.postMessage('start');
+  $('rec').classList.add('on'); $('rec').setAttribute('aria-label','Parar gravação');
+  $('recMsg').textContent='Gravando… toque de novo para parar.'; $('res').classList.remove('on');
+  const tick=()=>{const s=(Date.now()-recT0)/1000;$('clock').textContent=fmt(s);if(s>=MAXREC)pararGravacao()};
+  tick(); recTimer=setInterval(tick,250);
+}
+function pararGravacao(){
+  if(!gravando)return; gravando=false; clearInterval(recTimer);
+  $('rec').classList.remove('on'); $('rec').setAttribute('aria-label','Gravar spot');
+  $('recMsg').textContent='Coloque o fone de ouvido e toque para gravar.';
+  fimRec=()=>{fimRec=null;montar()}; tap.port.postMessage('stop');
+}
+
+// ---------- montagem final ----------
+let processando=false, voz=null, musT=null, cartT=null, mix=null, mp3=null, url=null, vendo='mix';
+const setP=(t,p)=>{$('resMsg').textContent=t;$('prog').classList.add('on');$('progI').style.width=(p*100)+'%'};
+function juntar(k){const n=partes.reduce((a,p)=>a+p[k].length,0),o=new Float32Array(n);let i=0;for(const p of partes){o.set(p[k],i);i+=p[k].length}return o}
+async function para48k(d,sr){if(sr===SR)return d;const n=Math.round(d.length*SR/sr),c=new OfflineAudioContext(1,n,SR),b=c.createBuffer(1,d.length,sr);b.copyToChannel(d,0);const s=c.createBufferSource();s.buffer=b;s.connect(c.destination);s.start();return (await c.startRendering()).getChannelData(0).slice()}
+const rmsDb=d=>{let s=0,n=0;for(let i=0;i<d.length;i+=4){s+=d[i]*d[i];n++}return 10*Math.log10(s/Math.max(1,n)+1e-12)};
+function rmsAtivo(d){const F=480;let s=0,n=0;for(let o=0;o+F<=d.length;o+=F){let e=0;for(let i=o;i<o+F;i++)e+=d[i]*d[i];e/=F;if(e>1e-6){s+=e;n++}}return n?10*Math.log10(s/n):-120}
+let curva=null, ganhoM=1, ganhoC=1;
+async function montar(){
+  processando=true; $('rec').disabled=true;
+  $('res').classList.add('on'); $('resBody').hidden=true; $('res').scrollIntoView({behavior:'smooth',block:'start'});
+  try{
+    const sr=ctx.sampleRate;
+    let micRaw=juntar(2), m=juntar(0), c=juntar(1); partes=[];
+    if(micRaw.length<SR*0.5*sr/SR)throw new Error('curta');
+    setP('Preparando…',0.02);
+    [micRaw,m,c]=[await para48k(micRaw,sr),await para48k(m,sr),await para48k(c,sr)];
+    const pttS=ptt.map(([t,on])=>[Math.round(t*SR/sr),on]);
+    voz=await M.limparVoz(micRaw,{clean:0.85,bright:0.5,target:-16,prog:(t,p)=>setP(t,p*0.8)});
+    setP('Encaixando a trilha por baixo da voz…',0.82); await new Promise(r=>setTimeout(r,0));
+    curva=curvaDuck(voz,c,pttS);
+    const vr=M.speechRms(voz)||-16, mr=rmsAtivo(m), cr=rmsAtivo(c);
+    ganhoM=mr>-100?Math.pow(10,(vr-6-mr)/20):0;   // trilha cheia ~6 dB abaixo da voz
+    ganhoC=cr>-100?Math.pow(10,(vr-1-cr)/20):0;   // vinhetas quase no nível da voz
+    musT=m; cartT=c;
+    await remixar();
+    $('prog').classList.remove('on'); $('resMsg').textContent='Pronto! Ouça e baixe o spot.'; $('resBody').hidden=false;
+  }catch(e){
+    console.error(e);
+    $('prog').classList.remove('on');
+    $('resMsg').textContent=e.message==='curta'?'A gravação ficou curta demais. Grave de novo.':'Algo deu errado ao montar o spot. Confira a internet (a IA é baixada na primeira vez) e grave de novo.';
+  }
+  processando=false; $('rec').disabled=false;
+}
+// curva de "abaixar" a trilha: pela voz limpa (com antecipação) ou pelo botão Falar, e quando há vinheta
+function curvaDuck(v,c,pttS){
+  const F=480,nf=Math.ceil(v.length/F),on=new Uint8Array(nf);
+  const vr=M.speechRms(v), thr=Math.pow(10,((vr<0?vr:-20)-22)/10);
+  if(modoGravado==='man'){let st=false,k=0;const ev=pttS.slice().sort((a,b)=>a[0]-b[0]);for(let f=0;f<nf;f++){while(k<ev.length&&ev[k][0]<=f*F){st=ev[k][1];k++}if(st)on[f]=1}}
+  else for(let f=0;f<nf;f++){let e=0;const o=f*F;for(let i=o;i<o+F&&i<v.length;i++)e+=v[i]*v[i];if(e/F>thr)on[f]=1}
+  for(let f=0;f<nf;f++){let e=0;const o=f*F;for(let i=o;i<o+F&&i<c.length;i++)e+=c[i]*c[i];if(e/F>1e-5)on[f]=1}
+  const LOOK=15,HOLD=35,act=new Uint8Array(nf);let h=0;
+  for(let f=nf-1;f>=0;f--){if(on[f])h=LOOK;else if(h>0)h--;act[f]=on[f]||h>0?1:0}
+  h=0;for(let f=0;f<nf;f++){if(act[f])h=HOLD;else if(h>0){h--;act[f]=1}}
+  const g=new Float32Array(nf);let x=1;const a=1-Math.exp(-1/8),r=1-Math.exp(-1/45);
+  for(let f=0;f<nf;f++){const t=act[f]?-1:1;x+=((t>0?1:0)-x)*(t>0?r:a);g[f]=x}
+  return g; // 1 = trilha cheia, 0 = trilha abaixada
+}
+let modoGravado='auto';
+async function remixar(){
+  const n=voz.length, fm=$('mixMus').value/100, fc=$('mixCart').value/100, lo=$('duck').value/100, F=480;
+  const o=new Float32Array(n);
+  for(let i=0;i<n;i++){
+    const f=i/F|0, g=curva[f]!=null?curva[f]:1, dk=lo+(1-lo)*g;
+    o[i]=voz[i]+(musT[i]||0)*ganhoM*fm*dk+(cartT[i]||0)*ganhoC*fc;
+  }
+  M.limit(o,Math.pow(10,-1/20)); mix=o; mp3=null; tocarVer(vendo);
+}
+let rt=0;
+for(const id of ['mixMus','mixCart'])$(id).addEventListener('input',e=>{$(id+'V').textContent=e.target.value+'%';clearTimeout(rt);rt=setTimeout(()=>voz&&remixar(),250)});
+
+// player
+const aud=$('aud');
+function tocarVer(v){
+  vendo=v; $('vMix').setAttribute('aria-pressed',v==='mix'); $('vVoz').setAttribute('aria-pressed',v==='voz');
+  const t=aud.currentTime||0, tocando=!aud.paused;
+  if(url)URL.revokeObjectURL(url); url=URL.createObjectURL(M.wav(v==='mix'?mix:voz)); aud.src=url;
+  aud.onloadedmetadata=()=>{try{aud.currentTime=Math.min(t,aud.duration-0.05)}catch(e){};if(tocando)aud.play().catch(()=>{})};
+  $('time').textContent=fmt(t)+' / '+fmt(voz.length/SR);
+}
+$('vMix').addEventListener('click',()=>tocarVer('mix'));
+$('vVoz').addEventListener('click',()=>tocarVer('voz'));
+$('play').addEventListener('click',()=>aud.paused?aud.play().catch(()=>{}):aud.pause());
+aud.addEventListener('play',()=>ico(true)); aud.addEventListener('pause',()=>ico(false)); aud.addEventListener('ended',()=>ico(false));
+aud.addEventListener('timeupdate',()=>{const d=voz?voz.length/SR:0;$('time').textContent=fmt(aud.currentTime)+' / '+fmt(d);$('seek').value=d?aud.currentTime/d*1000:0});
+$('seek').addEventListener('input',e=>{if(voz)try{aud.currentTime=e.target.value/1000*voz.length/SR}catch(x){}});
+function ico(p){$('playIco').innerHTML=p?'<rect x="5" y="3" width="4" height="16" rx="1" fill="currentColor"/><rect x="13" y="3" width="4" height="16" rx="1" fill="currentColor"/>':'<path d="M6 3l13 8-13 8z" fill="currentColor"/>';$('play').setAttribute('aria-label',p?'Pausar':'Tocar')}
+
+// download
+function nomeArq(s){const d=new Date(),p=n=>String(n).padStart(2,'0');return (perfil.nome.replace(/[^\p{L}\p{N} _-]/gu,'').trim()||'spot')+' '+s+' '+p(d.getDate())+'-'+p(d.getMonth()+1)+' '+p(d.getHours())+'h'+p(d.getMinutes())+'.mp3'}
+async function baixar(dados,nome,btn){
+  btn.disabled=true; $('saveMsg').textContent='Gerando MP3…';
+  try{
+    const blob=await M.toMp3(dados,p=>$('saveMsg').textContent='Gerando MP3… '+Math.round(p*100)+'%');
+    const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=nome; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(a.href),20000); $('saveMsg').textContent='Download iniciado.';
+  }catch(e){$('saveMsg').textContent='Não consegui gerar o MP3. Confira a internet e tente de novo.'}
+  btn.disabled=false;
+}
+$('save').addEventListener('click',e=>mix&&baixar(mix,nomeArq('spot'),e.currentTarget));
+$('saveVoz').addEventListener('click',e=>voz&&baixar(voz,nomeArq('voz'),e.currentTarget));
+
+// ---------- teclado ----------
+addEventListener('keydown',e=>{
+  if(e.target.closest('input,select,textarea,dialog')||e.ctrlKey||e.metaKey||e.altKey)return;
+  const k=e.key.length===1?e.key.toUpperCase():e.key;
+  if(k===' '){e.preventDefault();if(!e.repeat)falar(true);return}
+  if(e.repeat)return;
+  const i=KEYS.indexOf(k);
+  if(i>=0){e.preventDefault();tocarCart(i)}
+  else if(k==='D'){e.preventDefault();alternarMusica()}
+  else if(k==='N'){e.preventDefault();$('nextBtn').click()}
+  else if(k==='R'){e.preventDefault();$('rec').click()}
+  else if(k==='Escape')pararCarts();
+});
+addEventListener('keyup',e=>{if(e.key===' ')falar(false)});
+
+// ---------- geral ----------
+function aviso(t){$('recMsg').textContent=t}
+function pararTudo(){if(mus){desligarMus(mus);mus=null}musPlaying=false;musOff=0;musIdx=0;if(ctx)pararCarts()}
+if(matchMedia('(pointer:coarse)').matches)$('kbHint').hidden=true;
+carregarPerfis().catch(e=>{console.error(e);aviso('Este navegador não deixa salvar arquivos. Saia do modo anônimo e tente de novo.')});
+}
+</script>
+</body>
+</html>
