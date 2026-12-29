@@ -164,7 +164,7 @@ const IDIOMA_ASR = { 'pt-br': 'portuguese', 'en-us': 'english', es: 'spanish', '
 export async function narrar(texto, vozId, { velocidade = 1, pronuncia = new Set(), revisar = false, onFrase = null, onProg = () => {}, cancelado = () => false } = {}) {
   const v = voz(vozId);
   let trocas = [];
-  if (pronuncia && v.lang === 'pt-br') { const { normalizar } = await import('./pronuncia.js?v=3'); const r = normalizar(texto, { ignorar: pronuncia }); texto = r.texto; trocas = r.trocas }
+  if (pronuncia && v.lang === 'pt-br') { const { normalizar } = await import('./pronuncia.js?v=4'); const r = normalizar(texto, { ignorar: pronuncia }); texto = r.texto; trocas = r.trocas }
   const fs = frases(texto);
   if (!fs.length) throw new Error('vazio');
   onProg('Preparando a pronúncia…', 0);
@@ -178,7 +178,7 @@ export async function narrar(texto, vozId, { velocidade = 1, pronuncia = new Set
     onProg('Gerando a voz… frase ' + (i + 1) + ' de ' + fs.length, i / fs.length);
     await pausa();
     let r = await falar(vel), a = aparar(r.pcm, r.sr), erro = 0, conferida = false;
-    if (revisar && IDIOMA_ASR[v.lang] && palavras(f.t, v.lang).length >= 3) {
+    if (revisar && IDIOMA_ASR[v.lang] && palavras(f.t, v.lang).length >= 4) {
       onProg('Revisando a frase ' + (i + 1) + ' de ' + fs.length + '…', (i + 0.5) / fs.length);
       erro = await conferir(a, r.sr, f.t, v.lang); conferida = true;
       // tenta de novo de outro jeito e fica com a melhor versão
@@ -211,7 +211,7 @@ function palavras(s, lang) {
   return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9ñç\s]/g, ' ').split(/\s+/).filter(Boolean);
 }
 async function normTexto(s, lang) {
-  if (lang === 'pt-br') { const { normalizar } = await import('./pronuncia.js?v=3'); s = normalizar(s).texto }
+  if (lang === 'pt-br') { const { normalizar } = await import('./pronuncia.js?v=4'); s = normalizar(s).texto }
   return palavras(s, lang);
 }
 function distancia(a, b) {
@@ -228,7 +228,8 @@ export async function conferir(pcm, sr, texto, lang) {
     const a16 = await para(pcm, sr, 16000);
     const r = await asr(a16, { language: IDIOMA_ASR[lang] || 'portuguese', task: 'transcribe' });
     const ref = await normTexto(texto, lang), hip = await normTexto(r.text || '', lang);
-    return distancia(ref, hip) / Math.max(1, ref.length);
+    const d = distancia(ref, hip);
+    return d <= 1 && ref.length <= 6 ? 0 : d / Math.max(1, ref.length);   // frase curta: tolera 1 palavra
   } catch (e) { console.warn('revisor', e); return 0 }
 }
 
@@ -268,7 +269,9 @@ export async function transcrever(pcm16k, { modelo = 'base', idioma = 'portugues
     if (pedaco.length < 1600) continue;
     const opts = { return_timestamps: true, task: 'transcribe' };
     if (idioma !== 'auto') opts.language = idioma;
-    const r = await asr(pedaco, opts);
+    let r;
+    try { r = await asr(pedaco, opts) }
+    catch (e) { try { r = await asr(pedaco, { task: 'transcribe', ...(opts.language ? { language: opts.language } : {}) }); r.chunks = null } catch (e2) { continue } }
     for (const c of (r.chunks || [{ text: r.text, timestamp: [0, pedaco.length / 16000] }])) {
       const txt = (c.text || '').trim(); if (!txt) continue;
       const a = ini + (c.timestamp[0] ?? 0), b = ini + (c.timestamp[1] ?? Math.min(J, pedaco.length / 16000));
