@@ -8,7 +8,7 @@
 <script>VL.exigirLogin().then(function(a){var n=document.getElementById("vlQuem");if(n)n.textContent=(a.perfil.nome||a.user.email.split("@")[0]);var g=document.getElementById("vlAdm");if(g&&a.perfil.papel==="admin")g.hidden=false;});</script>
 <meta name="robots" content="noindex, nofollow">
 <script>if(window.top!==window.self)document.documentElement.classList.add("emb")</script>
-<style>.emb .topo,.emb .vl-voltar{display:none!important}</style>
+<style>.emb .topo,.emb .vl-voltar{display:none!important}.emb .hero{padding-block:16px 0}.emb .hero h1{font-size:26px}.emb .hero p{display:none}</style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -39,11 +39,18 @@ button:disabled{opacity:.45;cursor:default}
 .marca small{display:block;color:var(--navy);font-weight:600;font-size:13px;letter-spacing:.2px}
 .quem{margin-left:auto;display:flex;align-items:center;gap:10px;font-size:14px;color:var(--mute);text-align:right}
 .quem button{min-height:38px;padding:0 16px;background:var(--dark);color:#fff;border-radius:999px}
-nav.menu{background:var(--blue)}
-nav.menu .wrap{display:flex;overflow-x:auto}
-nav.menu a{flex:none;color:#fff;text-decoration:none;font-weight:600;padding:16px 14px;white-space:nowrap}
-nav.menu a[aria-current]{background:var(--blue2)}
-nav.menu a:hover{background:var(--blue2)}
+nav.menu{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20;box-shadow:0 2px 8px rgba(30,36,88,.05)}
+nav.menu .wrap{display:flex;align-items:stretch;overflow-x:auto;scrollbar-width:none;gap:2px}
+nav.menu .wrap::-webkit-scrollbar{display:none}
+nav.menu a{flex:none;display:flex;align-items:center;gap:7px;color:var(--ink);text-decoration:none;font-weight:700;font-size:15px;padding:14px 12px 11px;border-bottom:3px solid transparent;white-space:nowrap}
+nav.menu a[aria-current]{color:var(--blue);border-bottom-color:var(--blue)}
+nav.menu a:hover{color:var(--blue)}
+nav.menu .vlNome{display:none;align-items:center;font-weight:800;color:var(--navy);padding:0 12px 0 0;margin-right:4px;border-right:1px solid var(--line);white-space:nowrap;flex:none}
+nav.menu .fora{margin-left:auto;display:flex;flex:none}
+nav.menu .fora a{font-weight:600;color:var(--mute)}
+.emb nav.menu .vlNome{display:flex}
+.emb nav.menu .fora{display:none}
+@media(max-width:640px){nav.menu .wrap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;padding:0 4px}nav.menu .vlNome,nav.menu .fora{display:none!important}nav.menu a{flex-direction:column;gap:3px;font-size:12.5px;padding:9px 2px 7px;white-space:normal;text-align:center;line-height:1.15;justify-content:center}nav.menu a svg{width:20px;height:20px}}
 .hero{padding-block:26px 6px}
 .hero h1{font-size:clamp(30px,7vw,46px);font-weight:800}
 .hero p{margin:12px 0 0;max-width:62ch;color:var(--ink)}
@@ -59,7 +66,7 @@ nav.menu a:hover{background:var(--blue2)}
    <span class="quem"><span id="vlQuem"></span><button type="button" onclick="VL.sair()">Sair</button></span>
   </div>
  </div>
- <nav class="menu" aria-label="Principal"><div class="wrap"><a href="/">Limpar voz</a><a href="/spot.html">Spot ao vivo</a><a href="/narrar.html">Narrar</a><a href="/legendas.html" aria-current="page">Legendas</a><a id="vlAdm" href="/locutores.html" hidden>Locutores</a><a href="https://webradioavivamento.com/">Site da rádio</a></div></nav>
+ <nav class="menu" aria-label="Ferramentas do Voz Limpa"><div class="wrap"><span class="vlNome">Voz Limpa</span><a href="/"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 12h2M7 8v8M11 5v14M15 8v8M19 11v2"/></svg>Limpar áudio</a><a href="/spot.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M5.6 5.6a9 9 0 0 0 0 12.8M18.4 5.6a9 9 0 0 1 0 12.8M8.5 8.5a5 5 0 0 0 0 7M15.5 8.5a5 5 0 0 1 0 7"/></svg>Spot ao vivo</a><a href="/narrar.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h10M4 11h7M4 16h5"/><rect x="14" y="9" width="5" height="9" rx="2.5"/><path d="M21 15a4.5 4.5 0 0 1-9 0"/></svg>Narrar</a><a href="/legendas.html" aria-current="page"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 14h4M13 14h4M7 10h10"/></svg>Legendas</a><span class="fora"><a id="vlAdm" href="/locutores.html" hidden>Locutores</a><a href="https://webradioavivamento.com/">Site da rádio</a></span></div></nav>
  <div class="wrap hero">
   <span class="chip">Legenda e transcrição</span>
   <h1>Transforme a fala em texto e legenda.</h1>
