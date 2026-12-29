@@ -135,7 +135,7 @@ async function kokoro(onProg) {
 // adapta os fonemas do espeak ao alfabeto do Kokoro (como o misaki faz)
 function paraKokoro(ps) {
   return ps.replace(/ʲ/g, 'j').replace(/aɪ/g, 'I').replace(/aʊ/g, 'W').replace(/eɪ/g, 'A').replace(/oʊ/g, 'O').replace(/ɔɪ/g, 'Y')
-    .replace(/dʒ/g, 'ʤ').replace(/tʃ/g, 'ʧ').replace(/ts/g, 'ʦ').replace(/dz/g, 'ʣ').trim();
+    .replace(/dʒ/g, 'ʤ').replace(/tʃ/g, 'ʧ').replace(/ts/g, 'ʦ').replace(/dz/g, 'ʣ').replace(window.__kTil ? /$^/ : /\u0303/g, '').trim();
 }
 async function kokoroFalar(v, texto, ps, vel, onProg) {
   const tts = await kokoro(onProg);
