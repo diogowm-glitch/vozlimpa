@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Voz Limpa · Web Rádio Avivamento</title>
 <script src="/auth.js"></script>
+<script src="/motor.js"></script>
 <script>VL.exigirLogin().then(function(a){var n=document.getElementById("vlQuem");if(n)n.textContent=(a.perfil.nome||a.user.email.split("@")[0]);var g=document.getElementById("vlAdm");if(g&&a.perfil.papel==="admin")g.hidden=false;});</script>
 <meta name="robots" content="noindex, nofollow">
 <script>if(window.top!==window.self)document.documentElement.classList.add("emb")</script>
@@ -170,6 +171,18 @@ select{width:100%;margin-top:8px;height:44px;border-radius:8px;background:#fff;c
         <option value="-19">Narração natural</option>
       </select>
       <p>Deixa todos os arquivos no mesmo nível.</p>
+    </div>
+    <div class="ctl card">
+      <label for="acab">Acabamento (equalizador)</label>
+      <select id="acab">
+        <option value="natural" selected>Natural (sem mudança)</option>
+        <option value="radio">Rádio</option>
+        <option value="oferta">Spot de oferta</option>
+        <option value="audiolivro">Audiolivro</option>
+        <option value="grave">Narração grave</option>
+        <option value="clara">Voz clara (redes sociais)</option>
+      </select>
+      <p>Dá o "som" final: compare com o botão Original / Aprimorado.</p>
     </div>
   </div>
   <div class="go">
@@ -400,6 +413,7 @@ async function runLocal(){
       s.connect(mud);mud.connect(box);box.connect(pr);pr.connect(air);air.connect(ds);ds.connect(cp);return cp;
     });
 
+    if(window.VL_MOTOR&&$('acab').value!=='natural'){setStage('Aplicando o acabamento…',0.72);await sleep();z=await VL_MOTOR.eq(z,$('acab').value)}
     setStage('Ajustando o volume…',0.74); await sleep();
     r=speechRms(z); const lg=r<0?Math.pow(10,(target-r)/20):1;   // RMS da fala ≈ LUFS
     for(let i=0;i<n;i++)z[i]*=lg;

@@ -90,6 +90,20 @@ textarea{width:100%;min-height:200px;border-radius:10px;border:1px solid #cfd5dc
 .prog i{display:block;height:100%;width:0;background:var(--blue);transition:width .2s}
 .status{font-size:14px;color:var(--mute);min-height:22px;margin:8px 0 0}
 .vozDesc{font-size:13px;color:var(--mute);margin-top:6px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.tags button{min-height:36px;padding:0 12px;border-radius:999px;background:var(--soft);color:var(--blue);font-size:14px}
+.opts{display:grid;gap:8px;margin-top:14px}
+.opts label{display:flex;align-items:flex-start;gap:10px;font-weight:600;color:var(--navy);font-size:15px;cursor:pointer}
+.opts input{width:22px;height:22px;accent-color:var(--blue);flex:none;margin:0}
+.opts small{font-weight:400;color:var(--mute);font-size:13px}
+.trocas{margin-top:12px;background:#f6f8fb;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14px}
+.trocas b{color:var(--navy)}.trocas small{color:var(--mute)}
+.trocas ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px;max-height:220px;overflow:auto}
+.trocas li{display:flex;gap:8px;align-items:center}
+.trocas li span{flex:1}
+.trocas s{color:var(--mute);text-decoration:none}
+.trocas li button{min-height:30px;width:30px;padding:0;border-radius:50%;background:#fff;border:1px solid #cfd5dc;color:var(--mute)}
+.trocas li.off span{opacity:.5;text-decoration:line-through}
 </style>
 
 <div class="wrap">
@@ -109,8 +123,20 @@ textarea{width:100%;min-height:200px;border-radius:10px;border:1px solid #cfd5dc
     </div>
     <div>
       <div class="lbl"><label for="vel">Velocidade</label><output id="velV">1,0×</output></div>
-      <input type="range" id="vel" min="0.7" max="1.3" step="0.05" value="1">
+      <input type="range" id="vel" min="0.7" max="2" step="0.05" value="1">
       <p class="hint" style="margin:0">Na primeira vez, a voz é baixada (de 20 a 90 MB). Depois fica salva no aparelho.</p>
+    </div>
+    <div>
+        <label class="lbl" for="eqP">Equalizador</label>
+        <select id="eqP"></select>
+        <details class="eqd"><summary>Ajustar as 10 faixas</summary><div class="bandas" id="bandas"></div></details>
+      </div>
+    <div style="grid-column:1/-1">
+    <div class="opts">
+      <label><input type="checkbox" id="oPron" checked> <span>Pronúncia brasileira automática <small>(valores, horas, datas, telefones, siglas)</small></span></label>
+      <label><input type="checkbox" id="oRev" checked> <span>Revisar cada frase com IA <small>(refaz as que saírem erradas; mais lento)</small></span></label>
+      <label><input type="checkbox" id="oPrev" checked> <span>Ouvir enquanto gera</span></label>
+    </div>
     </div>
   </div>
 </section>
@@ -119,8 +145,15 @@ textarea{width:100%;min-height:200px;border-radius:10px;border:1px solid #cfd5dc
 <section class="wrap sec" id="pNar" role="tabpanel" aria-labelledby="tNar">
   <h2 class="sec-h">Texto</h2>
   <div class="card pad">
-    <textarea id="texto" placeholder="Cole ou escreva aqui o texto da locução."></textarea>
-    <div class="row" style="justify-content:space-between;margin-top:6px"><span class="hint" style="margin:0" id="conta">0 letras</span><span class="hint" style="margin:0">Dica: escreva números por extenso quando a pronúncia importar.</span></div>
+    <div class="tags" role="group" aria-label="Marcações">
+      <button type="button" data-tag="[pausa 1s]">+ pausa 1s</button><button type="button" data-tag="[pausa 2s]">+ pausa 2s</button><button type="button" data-tag="[devagar]">devagar</button><button type="button" data-tag="[rápido]">rápido</button><button type="button" data-tag="[normal]">normal</button>
+    </div>
+    <textarea id="texto" placeholder="Cole ou escreva aqui o texto da locução. Ex.: Promoção de Natal! Tudo a partir de R$ 9,90. Ligue (74) 99971-8952."></textarea>
+    <div class="row" style="justify-content:space-between;margin-top:6px"><span class="hint" style="margin:0" id="conta">0 letras</span><span class="hint" style="margin:0">As marcações entram onde está o cursor.</span></div>
+    <div class="trocas" id="trocas" hidden>
+      <b>Ajustes de pronúncia</b> <small>(toque em ✕ para manter como está escrito)</small>
+      <ul id="trocasL"></ul>
+    </div>
     <div class="row" style="margin-top:14px">
       <button class="primary" id="gerar" type="button">Gerar narração</button>
       <button class="btn" id="amostra" type="button" style="min-height:52px">Ouvir só a 1ª frase</button>
@@ -141,6 +174,17 @@ textarea{width:100%;min-height:200px;border-radius:10px;border:1px solid #cfd5dc
 .dl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
 .dl .primary{background:linear-gradient(90deg,#4bd381,#13937c);border-radius:999px;font-size:17px}
 audio{display:none}
+.seg2{display:flex;gap:6px;background:#e7eaee;border-radius:10px;padding:4px;margin-top:12px;max-width:420px}
+.seg2 button{flex:1;min-height:42px;background:transparent;color:var(--mute);border-radius:7px;font-size:15px}
+.seg2 button[aria-pressed=true]{background:#fff;color:var(--navy);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.revis{margin-top:12px;background:#fff8e6;border:1px solid #f3d27a;border-radius:10px;padding:10px 12px;font-size:14px;color:#6b4e00}
+.revis ul{margin:6px 0 0;padding-left:18px;display:grid;gap:6px}
+.revis button{min-height:30px;padding:0 10px;border-radius:6px;background:#fff;border:1px solid #e2c15a;color:#6b4e00;font-size:13px;margin-left:6px}
+.eqd{margin-top:10px}.eqd summary{cursor:pointer;color:var(--blue);font-weight:700;font-size:14px}
+.bandas{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;margin-top:10px;align-items:end}
+.bandas label{display:flex;flex-direction:column;align-items:center;font-size:11px;color:var(--mute);gap:4px}
+.bandas input{writing-mode:vertical-lr;direction:rtl;width:28px;height:110px;accent-color:var(--blue)}
+.bandas output{font-size:11px;color:var(--navy);font-weight:700}
 </style>
 <section class="wrap sec res" id="res" aria-label="Narração pronta">
   <h2 class="sec-h">Narração pronta</h2>
@@ -148,6 +192,29 @@ audio{display:none}
     <button class="play" id="play" type="button" aria-label="Tocar"><svg id="playIco" width="22" height="22" viewBox="0 0 22 22"><path d="M6 3l13 8-13 8z" fill="currentColor"/></svg></button>
     <span class="time" id="time">0:00 / 0:00</span>
     <input class="seek" type="range" id="seek" min="0" max="1000" value="0" aria-label="Posição">
+  </div>
+  <div class="seg2" role="group" aria-label="Comparar">
+    <button type="button" id="abO" aria-pressed="false">Voz pura</button>
+    <button type="button" id="abF" aria-pressed="true">Com acabamento</button>
+  </div>
+  <div class="revis" id="revis" hidden></div>
+  <div class="card pad" style="margin-top:14px">
+    <div class="grid2">
+      <div>
+        <span class="lbl">Trilha de fundo</span>
+        <div class="row" style="margin-top:6px">
+          <label class="btn" style="display:inline-flex;align-items:center;min-height:44px;border-radius:8px;font-weight:700;cursor:pointer"><input class="fileIn" type="file" id="mus" accept="audio/*">Escolher música</label>
+          <button class="btn" id="musX" type="button" hidden>Tirar</button>
+        </div>
+        <p class="hint" id="musN">Sem trilha. A música entra por baixo e abaixa sozinha quando a voz fala.</p>
+        <div id="musCtl" hidden>
+          <div class="lbl" style="margin-top:8px"><label for="musV">Volume da trilha</label><output id="musVV">100%</output></div>
+          <input type="range" id="musV" min="0" max="200" value="100">
+          <div class="lbl"><label for="musB">Trilha durante a fala</label><output id="musBV">18%</output></div>
+          <input type="range" id="musB" min="0" max="60" value="18">
+        </div>
+      </div>
+    </div>
   </div>
   <div class="dl">
     <button class="primary" id="mp3" type="button">Baixar MP3</button>
@@ -244,6 +311,79 @@ async function finalizar(pcm,sr){
   M.limit(y,Math.pow(10,-1/20)); return y;
 }
 
+// ---------- marcações ----------
+document.querySelectorAll('.tags button').forEach(b=>b.addEventListener('click',()=>{
+  const ta=$('texto'), a=ta.selectionStart??ta.value.length, z=ta.selectionEnd??a, tag=' '+b.dataset.tag+' ';
+  ta.value=ta.value.slice(0,a)+tag+ta.value.slice(z); ta.focus(); ta.selectionStart=ta.selectionEnd=a+tag.length; ta.dispatchEvent(new Event('input'));
+}));
+
+// ---------- pronúncia: mostra o que vai ser trocado ----------
+let ignorar=new Set(), pronMod=null, pt=0;
+async function verTrocas(){
+  const v=V.voz($('voz').value);
+  if(!$('oPron').checked||v.lang!=='pt-br'){$('trocas').hidden=true;return}
+  pronMod=pronMod||await import('/pronuncia.js');
+  const {trocas}=pronMod.normalizar($('texto').value);
+  $('trocas').hidden=!trocas.length;
+  $('trocasL').innerHTML=trocas.slice(0,80).map((t,i)=>`<li class="${ignorar.has(t.de)?'off':''}"><span><s>${esc(t.de)}</s> → ${esc(t.para)}</span><button type="button" data-de="${esc(t.de)}" aria-label="${ignorar.has(t.de)?'Voltar a trocar':'Manter como está'} ${esc(t.de)}">${ignorar.has(t.de)?'↺':'✕'}</button></li>`).join('');
+}
+$('trocasL').addEventListener('click',e=>{const b=e.target.closest('button[data-de]');if(!b)return;const d=b.dataset.de;ignorar.has(d)?ignorar.delete(d):ignorar.add(d);verTrocas()});
+$('texto').addEventListener('input',()=>{clearTimeout(pt);pt=setTimeout(verTrocas,400)});
+for(const id of ['oPron','voz'])$(id).addEventListener('change',verTrocas);
+try{for(const id of ['oPron','oRev','oPrev']){const v=localStorage.getItem('vl-'+id);if(v!==null)$(id).checked=v==='1';$(id).addEventListener('change',e=>localStorage.setItem('vl-'+id,e.target.checked?'1':'0'))}}catch(e){}
+verTrocas();
+
+// ---------- prévia ao vivo ----------
+let pctx=null, pNext=0, pFontes=[];
+function previa(a,sr,i,total,gap){
+  if(!$('oPrev').checked)return;
+  if(!pctx){const AC=window.AudioContext||window.webkitAudioContext;pctx=new AC();pNext=0}
+  const b=pctx.createBuffer(1,a.length,sr); b.copyToChannel(a,0);
+  const s=pctx.createBufferSource(), g=pctx.createGain(); g.gain.value=1.4; s.buffer=b; s.connect(g); g.connect(pctx.destination);
+  const t=Math.max(pctx.currentTime+0.05,pNext+(i?gap:0)); s.start(t); pNext=t+b.duration; pFontes.push(s);
+}
+function pararPrevia(){pFontes.forEach(s=>{try{s.stop()}catch(e){}});pFontes=[];pNext=0}
+
+// ---------- acabamento: equalizador + trilha ----------
+const presetSel=$('eqP');
+presetSel.innerHTML=Object.entries(M.PRESETS).map(([k,p])=>`<option value="${k}">${esc(p.nome)}</option>`).join('')+'<option value="pers">Personalizado</option>';
+$('bandas').innerHTML=M.BANDAS.map((f,k)=>`<label><output id="bo${k}">0</output><input type="range" id="b${k}" min="-12" max="12" step="0.5" value="0" aria-label="${f<1000?f+' Hz':(f/1000)+' kHz'}">${f<1000?f:(f/1000)+'k'}</label>`).join('');
+function mostrarBandas(g){g.forEach((v,k)=>{$('b'+k).value=v;$('bo'+k).textContent=(v>0?'+':'')+v})}
+function presetAtual(){if(presetSel.value!=='pers')return presetSel.value;return{g:M.BANDAS.map((_,k)=>+$('b'+k).value),comp:[-24,2.5]}}
+try{const e=localStorage.getItem('vl-eq');if(e&&(M.PRESETS[e]||e==='pers'))presetSel.value=e;else presetSel.value='radio'}catch(x){presetSel.value='radio'}
+if(presetSel.value!=='pers')mostrarBandas(M.PRESETS[presetSel.value].g);
+presetSel.addEventListener('change',()=>{try{localStorage.setItem('vl-eq',presetSel.value)}catch(x){}if(presetSel.value!=='pers')mostrarBandas(M.PRESETS[presetSel.value].g);refazer()});
+$('bandas').addEventListener('input',e=>{const k=e.target.id.slice(1);$('bo'+k).textContent=(+e.target.value>0?'+':'')+e.target.value;presetSel.value='pers';refazer()});
+let musica=null;
+$('mus').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;e.target.value='';$('musN').textContent='Lendo '+f.name+'…';
+  try{musica=await V.decodificar(f,SR);$('musN').textContent='Trilha: '+f.name;$('musCtl').hidden=false;$('musX').hidden=false;refazer()}catch(x){$('musN').textContent='Não consegui ler essa música.'}});
+$('musX').addEventListener('click',()=>{musica=null;$('musN').textContent='Sem trilha. A música entra por baixo e abaixa sozinha quando a voz fala.';$('musCtl').hidden=true;$('musX').hidden=true;refazer()});
+for(const id of ['musV','musB'])$(id).addEventListener('input',e=>{$(id+'V').textContent=e.target.value+'%';refazer()});
+let rt=0, versao=0, vendo='F';
+function refazer(){clearTimeout(rt);rt=setTimeout(()=>ult&&aplicar(),300)}
+async function aplicar(){
+  const meu=++versao;
+  let y=await M.eq(ult.voz48,presetAtual()); if(meu!==versao)return;
+  let segs=ult.segs;
+  if(musica){y=M.trilha(y,musica,ult.segs,{volume:$('musV').value/100,baixo:$('musB').value/100});segs=ult.segs.map(s=>({...s,ini:s.ini+1.5,fim:s.fim+1.5}))}
+  ult.pcm=y; ult.segsF=segs; ult.v=meu; tocarVer(vendo,true);
+}
+function tocarVer(v,manter){
+  vendo=v;$('abO').setAttribute('aria-pressed',v==='O');$('abF').setAttribute('aria-pressed',v==='F');
+  const t=aud.currentTime||0, tocando=!aud.paused, d=v==='O'?ult.voz48:ult.pcm;
+  if(urlA)URL.revokeObjectURL(urlA); urlA=URL.createObjectURL(M.wav(d)); aud.src=urlA;
+  aud.onloadedmetadata=()=>{if(manter){try{aud.currentTime=Math.min(t,aud.duration-0.05)}catch(e){}if(tocando)aud.play().catch(()=>{})}};
+  $('time').textContent=fmt(manter?t:0)+' / '+fmt(d.length/SR);
+}
+$('abO').addEventListener('click',()=>ult&&tocarVer('O',true));
+$('abF').addEventListener('click',()=>ult&&tocarVer('F',true));
+function relatorio(){
+  const ruins=(ult.segsF||ult.segs).map((s,i)=>({...s,i})).filter(s=>s.revisar);
+  $('revis').hidden=!ruins.length;
+  $('revis').innerHTML=ruins.length?`<b>${ruins.length===1?'1 frase pode ter saído errada':ruins.length+' frases podem ter saído erradas'}</b> — ouça e, se precisar, troque a palavra ou use a voz Faber:<ul>${ruins.slice(0,20).map(s=>`<li>“${esc(s.t)}”<button type="button" data-t="${s.ini}">ouvir</button></li>`).join('')}</ul>`:'';
+}
+$('revis').addEventListener('click',e=>{const b=e.target.closest('button[data-t]');if(!b)return;tocarVer('F',false);aud.onloadedmetadata=()=>{aud.currentTime=+b.dataset.t;aud.play().catch(()=>{})}});
+
 // ---------- narração ----------
 function prog(t,p,el='prog',st='status'){$(st).textContent=t;$(el).classList.add('on');$(el+'I').style.width=Math.round((p||0)*100)+'%'}
 async function gerar(soPrimeira){
@@ -254,41 +394,43 @@ async function gerar(soPrimeira){
   ocupado=true;cancelar=false;$('gerar').disabled=$('amostra').disabled=true;$('parar').hidden=false;
   const vozId=$('voz').value;
   try{
-    const r=await V.narrar(txt,vozId,{velocidade:+$('vel').value,onProg:(t,p)=>prog(t,p),cancelado:()=>cancelar});
-    prog('Acertando o volume…',1);
-    const pcm=await finalizar(r.pcm,r.sr), k=SR/r.sr;
-    ult={pcm,segs:r.segs,texto:txt,voz:V.voz(vozId)};
-    if(urlA)URL.revokeObjectURL(urlA); urlA=URL.createObjectURL(M.wav(pcm)); $('aud').src=urlA;
-    $('time').textContent='0:00 / '+fmt(pcm.length/SR); $('resMsg').textContent='';
+    pararPrevia(); if(pctx&&pctx.state==='suspended')pctx.resume().catch(()=>{});
+    if(!pctx&&$('oPrev').checked){const AC=window.AudioContext||window.webkitAudioContext;pctx=new AC()}
+    const r=await V.narrar(txt,vozId,{velocidade:+$('vel').value,pronuncia:$('oPron').checked?ignorar:false,revisar:$('oRev').checked,onFrase:previa,onProg:(t,p)=>prog(t,p),cancelado:()=>cancelar});
+    prog('Aplicando o acabamento…',1);
+    const voz48=await finalizar(r.pcm,r.sr);
+    ult={voz48,pcm:voz48,segs:r.segs,segsF:r.segs,texto:txt,voz:V.voz(vozId)};
+    await aplicar(); relatorio(); $('resMsg').textContent='';
     $('res').classList.add('on'); $('prog').classList.remove('on');
-    $('status').textContent=soPrimeira?'Amostra pronta. Gostou? Gere o texto todo.':'Pronto! '+fmt(pcm.length/SR)+' de narração.';
+    $('status').textContent=soPrimeira?'Amostra pronta. Gostou? Gere o texto todo.':'Pronto! '+fmt(ult.pcm.length/SR)+' de narração.';
     $('res').scrollIntoView({behavior:'smooth',block:'nearest'});
-    if(soPrimeira)$('aud').play().catch(()=>{});
+    if(soPrimeira&&!$('oPrev').checked)$('aud').play().catch(()=>{});
   }catch(e){
-    console.error(e); $('prog').classList.remove('on');
+    console.error(e); $('prog').classList.remove('on'); pararPrevia();
     $('status').textContent=e.message==='cancelado'?'Parado.':'Não consegui gerar a voz. Confira a internet (a voz é baixada na primeira vez) e tente de novo.';
   }
   ocupado=false;$('gerar').disabled=$('amostra').disabled=false;$('parar').hidden=true;
 }
 $('gerar').addEventListener('click',()=>gerar(false));
 $('amostra').addEventListener('click',()=>gerar(true));
-$('parar').addEventListener('click',()=>{cancelar=true});
+$('parar').addEventListener('click',()=>{cancelar=true;pararPrevia()});
+$('play').addEventListener('click',pararPrevia);
 
 // player
 const aud=$('aud');
 $('play').addEventListener('click',()=>aud.paused?aud.play().catch(()=>{}):aud.pause());
 aud.addEventListener('play',()=>ico(true));aud.addEventListener('pause',()=>ico(false));aud.addEventListener('ended',()=>ico(false));
-aud.addEventListener('timeupdate',()=>{const d=ult?ult.pcm.length/SR:0;$('time').textContent=fmt(aud.currentTime)+' / '+fmt(d);$('seek').value=d?aud.currentTime/d*1000:0});
-$('seek').addEventListener('input',e=>{if(ult)try{aud.currentTime=e.target.value/1000*ult.pcm.length/SR}catch(x){}});
+aud.addEventListener('timeupdate',()=>{const d=ult?(vendo==='O'?ult.voz48:ult.pcm).length/SR:0;$('time').textContent=fmt(aud.currentTime)+' / '+fmt(d);$('seek').value=d?aud.currentTime/d*1000:0});
+$('seek').addEventListener('input',e=>{if(ult)try{aud.currentTime=e.target.value/1000*aud.duration}catch(x){}});
 function ico(p){$('playIco').innerHTML=p?'<rect x="5" y="3" width="4" height="16" rx="1" fill="currentColor"/><rect x="13" y="3" width="4" height="16" rx="1" fill="currentColor"/>':'<path d="M6 3l13 8-13 8z" fill="currentColor"/>';$('play').setAttribute('aria-label',p?'Pausar':'Tocar')}
 
 // downloads
 function baixarBlob(blob,nome){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nome;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}
 const nomeNar=()=>nomeSeguro('narracao '+ult.voz.nome+' '+ult.texto.split(/\s+/).slice(0,5).join(' '));
 let mp3Cache=null;
-async function mp3Atual(){if(mp3Cache&&mp3Cache.de===ult)return mp3Cache.blob;const b=await M.toMp3(ult.pcm,p=>$('resMsg').textContent='Gerando MP3… '+Math.round(p*100)+'%');mp3Cache={de:ult,blob:b};return b}
+async function mp3Atual(){if(mp3Cache&&mp3Cache.de===ult&&mp3Cache.v===ult.v)return mp3Cache.blob;const b=await M.toMp3(ult.pcm,p=>$('resMsg').textContent='Gerando MP3… '+Math.round(p*100)+'%');mp3Cache={de:ult,v:ult.v,blob:b};return b}
 $('mp3').addEventListener('click',async e=>{const b=e.currentTarget;if(!ult)return;b.disabled=true;try{baixarBlob(await mp3Atual(),nomeNar()+'.mp3');$('resMsg').textContent='Download iniciado.'}catch(x){$('resMsg').textContent='Não consegui gerar o MP3. Confira a internet e tente de novo.'}b.disabled=false});
-$('srtBtn').addEventListener('click',()=>{if(!ult)return;baixarBlob(new Blob([V.srt(ult.segs)],{type:'text/plain'}),nomeNar()+'.srt');$('resMsg').textContent='Legenda baixada.'});
+$('srtBtn').addEventListener('click',()=>{if(!ult)return;baixarBlob(new Blob([V.srt(ult.segsF||ult.segs)],{type:'text/plain'}),nomeNar()+'.srt');$('resMsg').textContent='Legenda baixada.'});
 
 // mandar para o Spot ao vivo (primeiro botão vazio do cliente aberto lá)
 function abrirSpot(){return new Promise((ok,no)=>{const r=indexedDB.open('vozlimpa-spot',1);r.onupgradeneeded=()=>{const d=r.result;d.createObjectStore('arquivos');d.createObjectStore('perfis');d.createObjectStore('meta')};r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}
@@ -400,9 +542,9 @@ $('gerarLiv').addEventListener('click',async()=>{
     const i=sel[k]; if(cancelarL)break; if(resultados[i]&&resultados[i].blob)continue;
     resultados[i]={cls:'',txt:'gerando…'}; desenharCaps();
     try{
-      const r=await V.narrar(caps[i].texto,vozId,{velocidade:vel,cancelado:()=>cancelarL,onProg:(t,p)=>prog('Capítulo '+(k+1)+' de '+sel.length+': '+t,(k+p)/sel.length,'progL','livStatus')});
+      const r=await V.narrar(caps[i].texto,vozId,{velocidade:vel,pronuncia:$('oPron').checked?ignorar:false,revisar:$('oRev').checked,cancelado:()=>cancelarL,onProg:(t,p)=>prog('Capítulo '+(k+1)+' de '+sel.length+': '+t,(k+p)/sel.length,'progL','livStatus')});
       prog('Capítulo '+(k+1)+' de '+sel.length+': acertando o volume…',(k+1)/sel.length,'progL','livStatus');
-      const pcm=await finalizar(r.pcm,r.sr);
+      const pcm=await M.eq(await finalizar(r.pcm,r.sr),presetAtual());
       const blob=await M.toMp3(pcm);
       resultados[i]={blob,srt:V.srt(r.segs)};
     }catch(x){console.error(x);resultados[i]=x.message==='cancelado'?null:{cls:'erro',txt:'erro'}}

@@ -26,24 +26,37 @@ export const VOZES = [
 export const voz = id => VOZES.find(v => v.id === id) || VOZES[0];
 const pausa = () => new Promise(r => setTimeout(r, 0));
 
-// ---------- divisão do texto em frases ----------
+// ---------- divisão do texto em frases (com marcações) ----------
+// [pausa 2s] insere silêncio; [devagar], [rápido] e [normal] mudam a velocidade dali em diante
+const TAG = /\[\s*(pausa\s*(\d+(?:[.,]\d+)?)\s*s?|devagar|lento|r[aá]pido|normal)\s*\]/gi;
 export function frases(texto) {
-  const out = [];
-  const pars = texto.replace(/\r/g, '').split(/\n\s*\n+/);
-  for (const par of pars) {
-    const p = par.replace(/\s*\n\s*/g, ' ').replace(/\s+/g, ' ').trim();
-    if (!p) continue;
-    const partes = p.match(/[^.!?…]+(?:[.!?…]+["”’)»]*|$)/g) || [p];
-    let primeira = true;
-    for (let s of partes) {
-      s = s.trim(); if (!s) continue;
-      while (s.length > 320) { // frase longa: corta na vírgula ou no espaço
-        let k = s.lastIndexOf(',', 300); if (k < 120) k = s.lastIndexOf(' ', 300); if (k < 60) k = 300;
-        out.push({ t: s.slice(0, k + 1).trim(), par: primeira }); primeira = false; s = s.slice(k + 1).trim();
+  const out = []; let vel = 1, pausa = 0, novoPar = true;
+  const pedacos = texto.replace(/\r/g, '').split(TAG);
+  // split com grupos devolve: texto, tagInteira, número, texto, ...
+  for (let k = 0; k < pedacos.length; k += 3) {
+    const trecho = pedacos[k] || '';
+    const pars = trecho.split(/\n\s*\n+/);
+    pars.forEach((par, pi) => {
+      if (pi > 0) novoPar = true;
+      const p = par.replace(/\s*\n\s*/g, ' ').replace(/\s+/g, ' ').trim();
+      if (!p) return;
+      for (let f of p.match(/[^.!?…]+(?:[.!?…]+["”’)»]*|$)/g) || [p]) {
+        f = f.trim(); if (!f || !/[\p{L}\p{N}]/u.test(f)) continue;
+        while (f.length > 320) {
+          let c = f.lastIndexOf(',', 300); if (c < 120) c = f.lastIndexOf(' ', 300); if (c < 60) c = 300;
+          out.push({ t: f.slice(0, c + 1).trim(), par: novoPar, pausa, vel }); novoPar = false; pausa = 0; f = f.slice(c + 1).trim();
+        }
+        if (f) { out.push({ t: f, par: novoPar, pausa, vel }); novoPar = false; pausa = 0 }
       }
-      if (s) { out.push({ t: s, par: primeira }); primeira = false; }
+    });
+    const tag = pedacos[k + 1];
+    if (tag) {
+      const tl = tag.toLowerCase();
+      if (tl.includes('pausa')) pausa += Math.min(10, parseFloat((pedacos[k + 2] || '1').replace(',', '.')) || 1);
+      else if (/devagar|lento/.test(tl)) vel = 0.8; else if (/r[aá]pido/.test(tl)) vel = 1.25; else vel = 1;
     }
   }
+  if (pausa && out.length) out[out.length - 1].depois = pausa;
   return out;
 }
 
@@ -146,31 +159,79 @@ async function kokoroFalar(v, texto, ps, vel, onProg) {
 }
 
 // ---------- narração ----------
-// devolve {pcm, sr, segs:[{t, ini, fim}]}; onProg(texto, fração)
-export async function narrar(texto, vozId, { velocidade = 1, onProg = () => {}, cancelado = () => false } = {}) {
-  const v = voz(vozId), fs = frases(texto);
+const IDIOMA_ASR = { 'pt-br': 'portuguese', 'en-us': 'english', es: 'spanish', 'fr-fr': 'french', it: 'italian' };
+// opções: velocidade, pronuncia (Set de trechos para não trocar, ou false), revisar, onFrase(pcm, sr, i, total), onProg, cancelado
+export async function narrar(texto, vozId, { velocidade = 1, pronuncia = new Set(), revisar = false, onFrase = null, onProg = () => {}, cancelado = () => false } = {}) {
+  const v = voz(vozId);
+  let trocas = [];
+  if (pronuncia && v.lang === 'pt-br') { const { normalizar } = await import('./pronuncia.js'); const r = normalizar(texto, { ignorar: pronuncia }); texto = r.texto; trocas = r.trocas }
+  const fs = frases(texto);
   if (!fs.length) throw new Error('vazio');
   onProg('Preparando a pronúncia…', 0);
   const fon = v.motor === 'kokoro' && v.lang.startsWith('en') ? fs.map(() => ({ phonemes: '', ids: [] })) : await fonemas(fs.map(f => f.t), v.lang);
   const partes = [], segs = []; let sr = 24000, t = 0;
-  for (let i = 0; i < fs.length; i++) {
+  const falar = vel => v.motor === 'piper' ? piperFalar(v, fon[i].ids, vel, onProg) : kokoroFalar(v, fs[i].t, fon[i].phonemes, vel, onProg);
+  var i;
+  for (i = 0; i < fs.length; i++) {
     if (cancelado()) throw new Error('cancelado');
+    const f = fs[i], vel = Math.max(0.5, Math.min(2.2, velocidade * f.vel));
     onProg('Gerando a voz… frase ' + (i + 1) + ' de ' + fs.length, i / fs.length);
     await pausa();
-    const r = v.motor === 'piper' ? await piperFalar(v, fon[i].ids, velocidade, onProg) : await kokoroFalar(v, fs[i].t, fon[i].phonemes, velocidade, onProg);
+    let r = await falar(vel), a = aparar(r.pcm, r.sr), erro = 0, conferida = false;
+    if (revisar && IDIOMA_ASR[v.lang] && palavras(f.t, v.lang).length >= 3) {
+      onProg('Revisando a frase ' + (i + 1) + ' de ' + fs.length + '…', (i + 0.5) / fs.length);
+      erro = await conferir(a, r.sr, f.t, v.lang); conferida = true;
+      // tenta de novo de outro jeito e fica com a melhor versão
+      const tentativas = v.motor === 'piper' ? [vel, vel] : [vel * 0.9, vel * 1.1];
+      for (const vt of tentativas) {
+        if (erro <= LIMITE || cancelado()) break;
+        onProg('Refazendo a frase ' + (i + 1) + ' (saiu com erro)…', (i + 0.5) / fs.length);
+        const r2 = await falar(Math.max(0.5, Math.min(2.2, vt))), a2 = aparar(r2.pcm, r2.sr), e2 = await conferir(a2, r2.sr, f.t, v.lang);
+        if (e2 < erro) { r = r2; a = a2; erro = e2 }
+      }
+    }
     sr = r.sr;
-    const gap = Math.round(sr * (i === 0 ? 0 : fs[i].par ? 0.55 : 0.18));
+    const gap = Math.round(sr * ((i === 0 ? 0 : f.par ? 0.55 : 0.18) + (f.pausa || 0)));
     if (gap) { partes.push(new Float32Array(gap)); t += gap / sr }
-    const a = aparar(r.pcm, sr);
-    segs.push({ t: fs[i].t, ini: t, fim: t + a.length / sr });
+    segs.push({ t: f.t, ini: t, fim: t + a.length / sr, revisar: conferida && erro > LIMITE });
     partes.push(a); t += a.length / sr;
+    if (onFrase) try { onFrase(a, sr, i, fs.length, gap / sr) } catch (e) {}
   }
-  partes.push(new Float32Array(Math.round(sr * 0.3)));
+  const fim = fs[fs.length - 1].depois || 0;
+  partes.push(new Float32Array(Math.round(sr * (0.3 + fim))));
   const n = partes.reduce((s, p) => s + p.length, 0), pcm = new Float32Array(n); let o = 0;
   for (const p of partes) { pcm.set(p, o); o += p.length }
   onProg('Pronto', 1);
-  return { pcm, sr, segs };
+  return { pcm, sr, segs, trocas };
 }
+
+// ---------- revisor: transcreve a frase e compara com o texto ----------
+const LIMITE = 0.34;
+function palavras(s, lang) {
+  return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9ñç\s]/g, ' ').split(/\s+/).filter(Boolean);
+}
+async function normTexto(s, lang) {
+  if (lang === 'pt-br') { const { normalizar } = await import('./pronuncia.js'); s = normalizar(s).texto }
+  return palavras(s, lang);
+}
+function distancia(a, b) {
+  const d = Array.from({ length: a.length + 1 }, (_, i) => [i]);
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++)
+    d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+  return d[a.length][b.length];
+}
+// devolve a fração de palavras erradas (0 = perfeita)
+export async function conferir(pcm, sr, texto, lang) {
+  try {
+    const asr = await carregarAsr('base');
+    const a16 = await para(pcm, sr, 16000);
+    const r = await asr(a16, { language: IDIOMA_ASR[lang] || 'portuguese', task: 'transcribe' });
+    const ref = await normTexto(texto, lang), hip = await normTexto(r.text || '', lang);
+    return distancia(ref, hip) / Math.max(1, ref.length);
+  } catch (e) { console.warn('revisor', e); return 0 }
+}
+
 // tira silêncio do começo e do fim de cada frase
 function aparar(d, sr) {
   const thr = 0.004, m = Math.round(sr * 0.04); let a = 0, b = d.length - 1;
@@ -181,7 +242,7 @@ function aparar(d, sr) {
 
 // ---------- transcrição (Whisper) ----------
 const asrP = {};
-export async function transcrever(pcm16k, { modelo = 'base', idioma = 'portuguese', onProg = () => {} } = {}) {
+function carregarAsr(modelo, onProg = () => {}) {
   const id = modelo === 'small' ? 'onnx-community/whisper-small' : 'onnx-community/whisper-base';
   if (!asrP[id]) {
     asrP[id] = (async () => {
@@ -194,7 +255,10 @@ export async function transcrever(pcm16k, { modelo = 'base', idioma = 'portugues
     })();
     asrP[id].catch(() => delete asrP[id]);
   }
-  const asr = await asrP[id];
+  return asrP[id];
+}
+export async function transcrever(pcm16k, { modelo = 'base', idioma = 'portuguese', onProg = () => {} } = {}) {
+  const asr = await carregarAsr(modelo, onProg);
   const dur = pcm16k.length / 16000, J = 30, total = Math.max(1, Math.ceil(dur / J));
   const segs = [];
   for (let k = 0; k < total; k++) {   // janelas de 30 s, para mostrar o andamento

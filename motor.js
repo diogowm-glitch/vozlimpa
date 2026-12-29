@@ -118,5 +118,69 @@
     return new Blob([b], { type: 'audio/wav' });
   }
 
-  window.VL_MOTOR = { SR, limparVoz, speechRms, limit, toMp3, wav, render };
+
+  // ---------- equalizador de 10 bandas com presets ----------
+  const BANDAS = [31, 62, 125, 250, 500, 1000, 2000, 4000, 8000, 16000];
+  const PRESETS = {
+    natural:    { nome: 'Natural (sem mudança)', g: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0] },
+    radio:      { nome: 'Rádio', g: [0, 2, 3, 0, -2, -1, 1.5, 3, 2.5, 1], comp: [-24, 3.5] },
+    oferta:     { nome: 'Spot de oferta', g: [0, 1, 2, -1, -2.5, 0, 3, 4, 3, 2], comp: [-26, 4.5] },
+    audiolivro: { nome: 'Audiolivro', g: [-2, 0, 1.5, 1, -1, 0, 0.5, 1, -1, -2], comp: [-22, 2] },
+    grave:      { nome: 'Narração grave', g: [1, 3, 3.5, 1.5, -1, -1.5, 0, 1, 0.5, -1], comp: [-24, 3] },
+    clara:      { nome: 'Voz clara (redes sociais)', g: [-3, -1, 0, -1, -1.5, 0.5, 2.5, 3.5, 3, 2.5], comp: [-25, 3.5] },
+  };
+  // aplica as bandas (dB) e a compressão; mantém o volume e o limitador
+  async function eq(data, preset) {
+    const p = typeof preset === 'string' ? (PRESETS[preset] || PRESETS.natural) : preset;
+    if (p.g.every(v => !v) && !p.comp) return data;
+    const before = speechRms(data);
+    const out = await render(data, (c, s) => {
+      let n = s;
+      BANDAS.forEach((f, k) => {
+        const b = c.createBiquadFilter();
+        b.type = k === 0 ? 'lowshelf' : k === BANDAS.length - 1 ? 'highshelf' : 'peaking';
+        b.frequency.value = f; b.Q.value = 1.1; b.gain.value = p.g[k] || 0;
+        n.connect(b); n = b;
+      });
+      if (p.comp) { const cp = c.createDynamicsCompressor(); cp.threshold.value = p.comp[0]; cp.ratio.value = p.comp[1]; cp.knee.value = 8; cp.attack.value = 0.006; cp.release.value = 0.2; n.connect(cp); n = cp }
+      return n;
+    });
+    const after = speechRms(out);
+    if (before < 0 && after < 0) { const g = Math.pow(10, (before - after) / 20); for (let i = 0; i < out.length; i++) out[i] *= g }
+    limit(out, Math.pow(10, -1 / 20));
+    return out;
+  }
+
+  // ---------- trilha por baixo da voz ----------
+  // voz e musica a 48 kHz; segs = [{ini, fim}] em segundos (trechos com fala)
+  function trilha(voz, musica, segs, { volume = 1, baixo = 0.18, antes = 1.5, depois = 2.5 } = {}) {
+    const A = Math.round(antes * SR), n = voz.length + A + Math.round(depois * SR);
+    const out = new Float32Array(n);
+    for (let i = 0; i < voz.length; i++) out[i + A] = voz[i];
+    if (!musica || !musica.length) return out;
+    // nível da música: cheia ~6 dB abaixo da voz
+    const vr = speechRms(voz) || -16;
+    let ms = 0, cnt = 0; for (let i = 0; i < musica.length; i += 8) { ms += musica[i] * musica[i]; cnt++ }
+    const mr = 10 * Math.log10(ms / Math.max(1, cnt) + 1e-12);
+    const base = Math.pow(10, (vr - 6 - mr) / 20) * volume;
+    // curva de ganho por quadro de 10 ms: abaixa um pouco antes da fala e volta devagar depois
+    const F = 480, nf = Math.ceil(n / F), alvo = new Float32Array(nf).fill(1);
+    for (const sg of segs) {
+      const a = Math.max(0, Math.floor((sg.ini + antes - 0.3) * SR / F)), b = Math.min(nf, Math.ceil((sg.fim + antes + 0.45) * SR / F));
+      for (let f = a; f < b; f++) alvo[f] = 0;
+    }
+    const g = new Float32Array(nf); let x = 1;
+    for (let f = 0; f < nf; f++) { const t = alvo[f]; x += (t - x) * (t < x ? 0.25 : 0.04); g[f] = baixo + (1 - baixo) * x }
+    const fadeIn = Math.round(0.6 * SR), fadeOut = Math.round(Math.min(depois, 2.5) * SR);
+    for (let i = 0; i < n; i++) {
+      let gm = g[i / F | 0];
+      if (i < fadeIn) gm *= i / fadeIn;
+      if (i > n - fadeOut) gm *= (n - i) / fadeOut;
+      out[i] += musica[i % musica.length] * base * gm;
+    }
+    limit(out, Math.pow(10, -1 / 20));
+    return out;
+  }
+
+  window.VL_MOTOR = { SR, limparVoz, speechRms, limit, toMp3, wav, render, eq, trilha, PRESETS, BANDAS };
 })();
