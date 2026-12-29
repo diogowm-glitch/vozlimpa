@@ -1,0 +1,243 @@
+// Voz Limpa — vozes (narração) e transcrição, tudo no aparelho.
+// Narração: Kokoro (melhor qualidade) e Piper (rápido, bom no celular).
+// Transcrição: Whisper. Os modelos são baixados na primeira vez e ficam guardados.
+
+const KOKORO_URL = 'https://cdn.jsdelivr.net/npm/kokoro-js@1.2.1/+esm';
+const TRANSFORMERS_URL = 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1/+esm';
+const ORT_URL = 'https://cdnjs.cloudflare.com/ajax/libs/onnxruntime-web/1.18.0/ort.min.js';
+const ORT_WASM = 'https://cdnjs.cloudflare.com/ajax/libs/onnxruntime-web/1.18.0/';
+const PHON_BASE = 'https://cdn.jsdelivr.net/npm/@diffusionstudio/piper-wasm@1.0.0/build/piper_phonemize';
+const PIPER_HF = 'https://huggingface.co/rhasspy/piper-voices/resolve/main/';
+
+export const VOZES = [
+  { id: 'pf_dora', nome: 'Dora', grupo: 'Português do Brasil', desc: 'feminina · melhor no computador', motor: 'kokoro', lang: 'pt-br' },
+  { id: 'pm_alex', nome: 'Alex', grupo: 'Português do Brasil', desc: 'masculina · melhor no computador', motor: 'kokoro', lang: 'pt-br' },
+  { id: 'pm_santa', nome: 'Santa', grupo: 'Português do Brasil', desc: 'masculina grave · melhor no computador', motor: 'kokoro', lang: 'pt-br' },
+  { id: 'faber', nome: 'Faber', grupo: 'Português do Brasil', desc: 'masculina · rápida, boa no celular', motor: 'piper', lang: 'pt-br', path: 'pt/pt_BR/faber/medium/pt_BR-faber-medium' },
+  { id: 'edresson', nome: 'Edresson', grupo: 'Português do Brasil', desc: 'masculina · bem leve', motor: 'piper', lang: 'pt-br', path: 'pt/pt_BR/edresson/low/pt_BR-edresson-low' },
+  { id: 'af_heart', nome: 'Heart', grupo: 'Inglês', desc: 'feminina', motor: 'kokoro', lang: 'en-us' },
+  { id: 'am_michael', nome: 'Michael', grupo: 'Inglês', desc: 'masculina', motor: 'kokoro', lang: 'en-us' },
+  { id: 'ef_dora', nome: 'Dora', grupo: 'Espanhol', desc: 'feminina', motor: 'kokoro', lang: 'es' },
+  { id: 'em_alex', nome: 'Alex', grupo: 'Espanhol', desc: 'masculina', motor: 'kokoro', lang: 'es' },
+  { id: 'ff_siwis', nome: 'Siwis', grupo: 'Francês', desc: 'feminina', motor: 'kokoro', lang: 'fr-fr' },
+  { id: 'if_sara', nome: 'Sara', grupo: 'Italiano', desc: 'feminina', motor: 'kokoro', lang: 'it' },
+  { id: 'im_nicola', nome: 'Nicola', grupo: 'Italiano', desc: 'masculina', motor: 'kokoro', lang: 'it' },
+];
+export const voz = id => VOZES.find(v => v.id === id) || VOZES[0];
+const pausa = () => new Promise(r => setTimeout(r, 0));
+
+// ---------- divisão do texto em frases ----------
+export function frases(texto) {
+  const out = [];
+  const pars = texto.replace(/\r/g, '').split(/\n\s*\n+/);
+  for (const par of pars) {
+    const p = par.replace(/\s*\n\s*/g, ' ').replace(/\s+/g, ' ').trim();
+    if (!p) continue;
+    const partes = p.match(/[^.!?…]+(?:[.!?…]+["”’)»]*|$)/g) || [p];
+    let primeira = true;
+    for (let s of partes) {
+      s = s.trim(); if (!s) continue;
+      while (s.length > 320) { // frase longa: corta na vírgula ou no espaço
+        let k = s.lastIndexOf(',', 300); if (k < 120) k = s.lastIndexOf(' ', 300); if (k < 60) k = 300;
+        out.push({ t: s.slice(0, k + 1).trim(), par: primeira }); primeira = false; s = s.slice(k + 1).trim();
+      }
+      if (s) { out.push({ t: s, par: primeira }); primeira = false; }
+    }
+  }
+  return out;
+}
+
+// ---------- fonemas (espeak, via piper_phonemize) ----------
+let phonP = null, fila = Promise.resolve();
+function carregarScript(src) { return new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => no(new Error('falha ao carregar ' + src)); document.head.appendChild(s) }) }
+async function moduloFonemas() {
+  if (!phonP) phonP = (async () => {
+    if (!window.createPiperPhonemize) await carregarScript(PHON_BASE + '.js');
+    let saida = null;
+    const m = await window.createPiperPhonemize({
+      print: d => { try { saida && saida(JSON.parse(d)) } catch (e) {} }, printErr: () => {},
+      locateFile: u => u.endsWith('.wasm') ? PHON_BASE + '.wasm' : u.endsWith('.data') ? PHON_BASE + '.data' : u,
+    });
+    return { m, setSaida: f => saida = f };
+  })();
+  return phonP;
+}
+// devolve [{phonemes, ids}] para cada texto
+export function fonemas(textos, lang) {
+  const job = fila.then(async () => {
+    const { m, setSaida } = await moduloFonemas();
+    const res = [];
+    setSaida(j => res.push({ phonemes: (j.phonemes || []).join(''), ids: j.phoneme_ids || [] }));
+    m.callMain(['-l', lang, '--input', JSON.stringify(textos.map(t => ({ text: t }))), '--espeak_data', '/espeak-ng-data']);
+    setSaida(null);
+    return res;
+  });
+  fila = job.catch(() => {});
+  return job;
+}
+
+// ---------- download com progresso e cache ----------
+async function baixar(url, onProg) {
+  let cache = null;
+  try { cache = await caches.open('vozlimpa-modelos'); const r = await cache.match(url); if (r) return await r.arrayBuffer(); } catch (e) {}
+  const r = await fetch(url); if (!r.ok) throw new Error('download ' + r.status);
+  const total = +r.headers.get('content-length') || 0, rd = r.body.getReader(), partes = []; let n = 0;
+  for (;;) { const { done, value } = await rd.read(); if (done) break; partes.push(value); n += value.length; onProg && onProg(n, total) }
+  const buf = new Uint8Array(n); let o = 0; for (const p of partes) { buf.set(p, o); o += p.length }
+  try { cache && await cache.put(url, new Response(buf)) } catch (e) {}
+  return buf.buffer;
+}
+
+// ---------- Piper ----------
+const piperS = new Map();
+async function piper(v, onProg) {
+  if (piperS.has(v.id)) return piperS.get(v.id);
+  const p = (async () => {
+    if (!window.ort) await carregarScript(ORT_URL);
+    ort.env.wasm.wasmPaths = ORT_WASM;
+    const cfg = JSON.parse(new TextDecoder().decode(await baixar(PIPER_HF + v.path + '.onnx.json')));
+    const modelo = await baixar(PIPER_HF + v.path + '.onnx', (n, t) => onProg && onProg('Baixando a voz ' + v.nome, t ? n / t : 0));
+    const sess = await ort.InferenceSession.create(modelo);
+    return { sess, cfg };
+  })();
+  piperS.set(v.id, p); p.catch(() => piperS.delete(v.id));
+  return p;
+}
+async function piperFalar(v, ids, vel, onProg) {
+  const { sess, cfg } = await piper(v, onProg);
+  const inf = cfg.inference || {};
+  const feeds = {
+    input: new ort.Tensor('int64', BigInt64Array.from(ids.map(BigInt)), [1, ids.length]),
+    input_lengths: new ort.Tensor('int64', BigInt64Array.from([BigInt(ids.length)]), [1]),
+    scales: new ort.Tensor('float32', Float32Array.from([inf.noise_scale ?? 0.667, (inf.length_scale ?? 1) / vel, inf.noise_w ?? 0.8]), [3]),
+  };
+  if ((cfg.num_speakers || 1) > 1) feeds.sid = new ort.Tensor('int64', BigInt64Array.from([0n]), [1]);
+  const r = await sess.run(feeds);
+  return { pcm: r.output.data, sr: cfg.audio.sample_rate };
+}
+
+// ---------- Kokoro ----------
+let kokoroP = null;
+async function kokoro(onProg) {
+  if (!kokoroP) {
+    kokoroP = (async () => {
+      const { KokoroTTS } = await import(KOKORO_URL);
+      const vistos = {};
+      return KokoroTTS.from_pretrained('onnx-community/Kokoro-82M-v1.0-ONNX', {
+        dtype: 'q8', device: 'wasm',
+        progress_callback: e => { if (e.status === 'progress' && e.total) { vistos[e.file] = [e.loaded, e.total]; let a = 0, b = 0; for (const [x, y] of Object.values(vistos)) { a += x; b += y } onProg && onProg('Baixando a IA de voz', a / b) } },
+      });
+    })();
+    kokoroP.catch(() => kokoroP = null);
+  }
+  return kokoroP;
+}
+// adapta os fonemas do espeak ao alfabeto do Kokoro (como o misaki faz)
+function paraKokoro(ps) {
+  return ps.replace(/ʲ/g, 'j').replace(/aɪ/g, 'I').replace(/aʊ/g, 'W').replace(/eɪ/g, 'A').replace(/oʊ/g, 'O').replace(/ɔɪ/g, 'Y')
+    .replace(/dʒ/g, 'ʤ').replace(/tʃ/g, 'ʧ').replace(/ts/g, 'ʦ').replace(/dz/g, 'ʣ').replace(/\u0303/g, '').trim();
+}
+async function kokoroFalar(v, texto, ps, vel, onProg) {
+  const tts = await kokoro(onProg);
+  if (v.lang.startsWith('en')) { const a = await tts.generate(texto, { voice: v.id, speed: vel }); return { pcm: a.audio, sr: a.sampling_rate } }
+  const { input_ids } = tts.tokenizer(paraKokoro(ps), { truncation: true });
+  const a = await tts.generate_from_ids(input_ids, { voice: v.id, speed: vel });
+  return { pcm: a.audio, sr: a.sampling_rate };
+}
+
+// ---------- narração ----------
+// devolve {pcm, sr, segs:[{t, ini, fim}]}; onProg(texto, fração)
+export async function narrar(texto, vozId, { velocidade = 1, onProg = () => {}, cancelado = () => false } = {}) {
+  const v = voz(vozId), fs = frases(texto);
+  if (!fs.length) throw new Error('vazio');
+  onProg('Preparando a pronúncia…', 0);
+  const fon = v.motor === 'kokoro' && v.lang.startsWith('en') ? fs.map(() => ({ phonemes: '', ids: [] })) : await fonemas(fs.map(f => f.t), v.lang);
+  const partes = [], segs = []; let sr = 24000, t = 0;
+  for (let i = 0; i < fs.length; i++) {
+    if (cancelado()) throw new Error('cancelado');
+    onProg('Gerando a voz… frase ' + (i + 1) + ' de ' + fs.length, i / fs.length);
+    await pausa();
+    const r = v.motor === 'piper' ? await piperFalar(v, fon[i].ids, velocidade, onProg) : await kokoroFalar(v, fs[i].t, fon[i].phonemes, velocidade, onProg);
+    sr = r.sr;
+    const gap = Math.round(sr * (i === 0 ? 0 : fs[i].par ? 0.55 : 0.18));
+    if (gap) { partes.push(new Float32Array(gap)); t += gap / sr }
+    const a = aparar(r.pcm, sr);
+    segs.push({ t: fs[i].t, ini: t, fim: t + a.length / sr });
+    partes.push(a); t += a.length / sr;
+  }
+  partes.push(new Float32Array(Math.round(sr * 0.3)));
+  const n = partes.reduce((s, p) => s + p.length, 0), pcm = new Float32Array(n); let o = 0;
+  for (const p of partes) { pcm.set(p, o); o += p.length }
+  onProg('Pronto', 1);
+  return { pcm, sr, segs };
+}
+// tira silêncio do começo e do fim de cada frase
+function aparar(d, sr) {
+  const thr = 0.004, m = Math.round(sr * 0.04); let a = 0, b = d.length - 1;
+  while (a < b && Math.abs(d[a]) < thr) a++;
+  while (b > a && Math.abs(d[b]) < thr) b--;
+  return d.slice(Math.max(0, a - m), Math.min(d.length, b + m));
+}
+
+// ---------- transcrição (Whisper) ----------
+const asrP = {};
+export async function transcrever(pcm16k, { modelo = 'base', idioma = 'portuguese', onProg = () => {} } = {}) {
+  const id = modelo === 'small' ? 'onnx-community/whisper-small' : 'onnx-community/whisper-base';
+  if (!asrP[id]) {
+    asrP[id] = (async () => {
+      const { pipeline } = await import(TRANSFORMERS_URL);
+      const vistos = {};
+      return pipeline('automatic-speech-recognition', id, {
+        dtype: 'q8', device: 'wasm',
+        progress_callback: e => { if (e.status === 'progress' && e.total) { vistos[e.file] = [e.loaded, e.total]; let a = 0, b = 0; for (const [x, y] of Object.values(vistos)) { a += x; b += y } onProg('Baixando a IA de transcrição', a / b) } },
+      });
+    })();
+    asrP[id].catch(() => delete asrP[id]);
+  }
+  const asr = await asrP[id];
+  const dur = pcm16k.length / 16000, J = 30, total = Math.max(1, Math.ceil(dur / J));
+  const segs = [];
+  for (let k = 0; k < total; k++) {   // janelas de 30 s, para mostrar o andamento
+    onProg('Transcrevendo… ' + Math.round(k / total * 100) + '%', k / total);
+    await pausa();
+    const ini = k * J, pedaco = pcm16k.subarray(Math.round(ini * 16000), Math.min(pcm16k.length, Math.round((ini + J) * 16000)));
+    if (pedaco.length < 1600) continue;
+    const opts = { return_timestamps: true, task: 'transcribe' };
+    if (idioma !== 'auto') opts.language = idioma;
+    const r = await asr(pedaco, opts);
+    for (const c of (r.chunks || [{ text: r.text, timestamp: [0, pedaco.length / 16000] }])) {
+      const txt = (c.text || '').trim(); if (!txt) continue;
+      const a = ini + (c.timestamp[0] ?? 0), b = ini + (c.timestamp[1] ?? Math.min(J, pedaco.length / 16000));
+      segs.push({ t: txt, ini: a, fim: Math.max(a + 0.3, b) });
+    }
+  }
+  onProg('Pronto', 1);
+  return { texto: segs.map(s => s.t).join(' ').replace(/\s+/g, ' ').trim(), segs };
+}
+
+// ---------- utilidades ----------
+const tc = s => { const ms = Math.max(0, Math.round(s * 1000)), h = ms / 3600000 | 0, m = ms / 60000 % 60 | 0, se = ms / 1000 % 60 | 0, r = ms % 1000, p = (n, k = 2) => String(n).padStart(k, '0'); return `${p(h)}:${p(m)}:${p(se)},${p(r, 3)}` };
+// SRT com no máximo ~84 caracteres por legenda
+export function srt(segs) {
+  const out = [];
+  for (const s of segs) {
+    const pal = s.t.split(/\s+/), blocos = []; let cur = '';
+    for (const w of pal) { if ((cur + ' ' + w).trim().length > 84 && cur) { blocos.push(cur); cur = w } else cur = (cur + ' ' + w).trim() }
+    if (cur) blocos.push(cur);
+    const tot = blocos.reduce((a, b) => a + b.length, 0) || 1; let t = s.ini;
+    for (const b of blocos) { const d = (s.fim - s.ini) * b.length / tot; out.push({ ini: t, fim: t + d, t: b }); t += d }
+  }
+  return out.map((s, i) => `${i + 1}\n${tc(s.ini)} --> ${tc(s.fim)}\n${s.t}\n`).join('\n');
+}
+export async function para(pcm, sr, alvo) {
+  if (sr === alvo) return pcm;
+  const n = Math.round(pcm.length * alvo / sr), c = new OfflineAudioContext(1, n, alvo), b = c.createBuffer(1, pcm.length, sr);
+  b.copyToChannel(pcm, 0); const s = c.createBufferSource(); s.buffer = b; s.connect(c.destination); s.start();
+  return (await c.startRendering()).getChannelData(0).slice();
+}
+export async function decodificar(file, alvo) {
+  const ab = await new OfflineAudioContext(1, 1, alvo).decodeAudioData(await file.arrayBuffer());
+  const n = ab.length, m = new Float32Array(n), ch = ab.numberOfChannels;
+  for (let c = 0; c < ch; c++) { const d = ab.getChannelData(c); for (let i = 0; i < n; i++) m[i] += d[i] / ch }
+  return m;
+}
