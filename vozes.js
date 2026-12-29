@@ -164,7 +164,7 @@ const IDIOMA_ASR = { 'pt-br': 'portuguese', 'en-us': 'english', es: 'spanish', '
 export async function narrar(texto, vozId, { velocidade = 1, pronuncia = new Set(), revisar = false, onFrase = null, onProg = () => {}, cancelado = () => false } = {}) {
   const v = voz(vozId);
   let trocas = [];
-  if (pronuncia && v.lang === 'pt-br') { const { normalizar } = await import('./pronuncia.js'); const r = normalizar(texto, { ignorar: pronuncia }); texto = r.texto; trocas = r.trocas }
+  if (pronuncia && v.lang === 'pt-br') { const { normalizar } = await import('./pronuncia.js?v=3'); const r = normalizar(texto, { ignorar: pronuncia }); texto = r.texto; trocas = r.trocas }
   const fs = frases(texto);
   if (!fs.length) throw new Error('vazio');
   onProg('Preparando a pronúncia…', 0);
@@ -211,7 +211,7 @@ function palavras(s, lang) {
   return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9ñç\s]/g, ' ').split(/\s+/).filter(Boolean);
 }
 async function normTexto(s, lang) {
-  if (lang === 'pt-br') { const { normalizar } = await import('./pronuncia.js'); s = normalizar(s).texto }
+  if (lang === 'pt-br') { const { normalizar } = await import('./pronuncia.js?v=3'); s = normalizar(s).texto }
   return palavras(s, lang);
 }
 function distancia(a, b) {

@@ -277,9 +277,9 @@ footer span{color:var(--mute);font-size:14px}
 
 <footer><div class="wrap"><div><b>Web Rádio Avivamento</b><span>O som que te faz FELIZ!</span></div><span>© 2026 Voz Limpa · Todos os direitos reservados.</span></div></footer>
 
-<script src="/motor.js"></script>
+<script src="/motor.js?v=3"></script>
 <script type="module">
-import * as V from '/vozes.js';
+import * as V from '/vozes.js?v=3';
 const $=id=>document.getElementById(id);
 const M=window.VL_MOTOR, SR=M.SR;
 const fmt=s=>{s=Math.max(0,s|0);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
@@ -322,7 +322,7 @@ let ignorar=new Set(), pronMod=null, pt=0;
 async function verTrocas(){
   const v=V.voz($('voz').value);
   if(!$('oPron').checked||v.lang!=='pt-br'){$('trocas').hidden=true;return}
-  pronMod=pronMod||await import('/pronuncia.js');
+  pronMod=pronMod||await import('/pronuncia.js?v=3');
   const {trocas}=pronMod.normalizar($('texto').value);
   $('trocas').hidden=!trocas.length;
   $('trocasL').innerHTML=trocas.slice(0,80).map((t,i)=>`<li class="${ignorar.has(t.de)?'off':''}"><span><s>${esc(t.de)}</s> → ${esc(t.para)}</span><button type="button" data-de="${esc(t.de)}" aria-label="${ignorar.has(t.de)?'Voltar a trocar':'Manter como está'} ${esc(t.de)}">${ignorar.has(t.de)?'↺':'✕'}</button></li>`).join('');
