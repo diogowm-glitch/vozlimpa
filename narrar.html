@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Narrar · Voz Limpa</title>
+<script src="/auth.js"></script>
+<script>VL.exigirLogin().then(function(a){var n=document.getElementById("vlQuem");if(n)n.textContent=(a.perfil.nome||a.user.email.split("@")[0]);var g=document.getElementById("vlAdm");if(g&&a.perfil.papel==="admin")g.hidden=false;});</script>
+<meta name="robots" content="noindex, nofollow">
+<script>if(window.top!==window.self)document.documentElement.classList.add("emb")</script>
+<style>.emb .topo,.emb .vl-voltar{display:none!important}</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#f4f5f7;--card:#fff;--line:#e3e5e8;--ink:#3c3c3c;--navy:#1e2458;--mute:#757575;--blue:#177ee5;--blue2:#136dc5;--dark:#3c3c3c;--soft:#eaf3fd}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+h1,h2{line-height:1.1;margin:0;color:var(--navy)}
+.wrap{max-width:1000px;margin:0 auto;padding:0 18px}
+button,select,input{font:inherit}
+button{min-height:44px;border-radius:8px;border:0;cursor:pointer;font-weight:700;padding:0 22px}
+button:focus-visible,input:focus-visible,select:focus-visible,label:focus-within,a:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px}
+.sec-h{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:800;color:var(--ink);padding-bottom:10px;border-bottom:2px solid var(--line);position:relative;margin:0 0 16px}
+.sec-h::before{content:"";width:4px;height:20px;border-radius:2px;background:var(--blue)}
+.sec-h::after{content:"";position:absolute;left:0;bottom:-2px;width:56px;height:2px;background:var(--blue)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.topo{background:#f6f6f6 radial-gradient(circle at 50% 50%,transparent 0 38px,rgba(23,126,229,.18) 39px,transparent 40px,transparent 58px,rgba(23,126,229,.15) 59px,transparent 60px,transparent 84px,rgba(23,126,229,.12) 85px,transparent 86px,transparent 118px,rgba(23,126,229,.1) 119px,transparent 120px,transparent 160px,rgba(23,126,229,.08) 161px,transparent 162px,transparent 210px,rgba(23,126,229,.07) 211px,transparent 212px)}
+.topo .wrap{display:flex;align-items:center;gap:14px;min-height:84px}
+.marca{display:flex;align-items:center;gap:12px;text-decoration:none}
+.marca svg{flex:none}
+.marca b{display:block;font-size:26px;font-weight:800;color:var(--navy);line-height:1}
+.marca small{display:block;color:var(--navy);font-weight:600;font-size:13px;letter-spacing:.2px}
+.quem{margin-left:auto;display:flex;align-items:center;gap:10px;font-size:14px;color:var(--mute);text-align:right}
+.quem button{min-height:38px;padding:0 16px;background:var(--dark);color:#fff;border-radius:999px}
+nav.menu{background:var(--blue)}
+nav.menu .wrap{display:flex;overflow-x:auto}
+nav.menu a{flex:none;color:#fff;text-decoration:none;font-weight:600;padding:16px 14px;white-space:nowrap}
+nav.menu a[aria-current]{background:var(--blue2)}
+nav.menu a:hover{background:var(--blue2)}
+.hero{padding-block:26px 6px}
+.hero h1{font-size:clamp(30px,7vw,46px);font-weight:800}
+.hero p{margin:12px 0 0;max-width:62ch;color:var(--ink)}
+.chip{display:inline-block;background:var(--blue);color:#fff;font-weight:800;font-size:13px;letter-spacing:.6px;text-transform:uppercase;border-radius:6px;padding:3px 10px;margin-bottom:12px}
+</style>
+<header>
+ <div class="topo">
+  <div class="wrap">
+   <a class="marca" href="/">
+    <svg width="44" height="52" viewBox="0 0 44 52" aria-hidden="true"><defs><linearGradient id="fg" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#e8251a"/><stop offset="1" stop-color="#ff9a1f"/></linearGradient></defs><path d="M22 2c3 8 14 13 14 27a14 14 0 0 1-28 0c0-7 4-11 6-15 1 4 3 6 5 6-1-7 1-13 3-18z" fill="url(#fg)"/><rect x="17" y="20" width="10" height="17" rx="5" fill="#fff"/><path d="M13 31a9 9 0 0 0 18 0M22 40v6M17 47h10" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>
+    <span><b>Voz Limpa</b><small>web rádio avivamento</small></span>
+   </a>
+   <span class="quem"><span id="vlQuem"></span><button type="button" onclick="VL.sair()">Sair</button></span>
+  </div>
+ </div>
+ <nav class="menu" aria-label="Principal"><div class="wrap"><a href="/">Limpar voz</a><a href="/spot.html">Spot ao vivo</a><a href="/narrar.html" aria-current="page">Narrar</a><a href="/legendas.html">Legendas</a><a id="vlAdm" href="/locutores.html" hidden>Locutores</a><a href="https://webradioavivamento.com/">Site da rádio</a></div></nav>
+ <div class="wrap hero">
+  <span class="chip">Narração com IA</span>
+  <h1>Cole o texto e receba a locução pronta.</h1>
+  <p>Narração em português e em outros idiomas, sem limite e sem créditos: tudo é gerado no seu aparelho. Sai em MP3 com legenda, e também vira audiolivro.</p>
+ </div>
+</header>
+
+<style>
+.sec{margin-top:26px}
+.pad{padding:16px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{background:#fff;color:var(--blue);border:1px solid #c9d6e6;padding:0 16px}
+.primary{background:var(--blue);color:#fff;font-size:18px;min-height:52px;padding:0 30px}
+.primary:hover:not(:disabled){background:var(--blue2)}
+.hint{font-size:13px;color:var(--mute);margin:8px 0 0}
+.lbl{display:flex;justify-content:space-between;gap:8px;font-weight:700;color:var(--navy);font-size:15px}
+.lbl output{color:var(--blue)}
+input[type=range]{width:100%;height:40px;accent-color:var(--blue);margin:0}
+select{width:100%;height:46px;border-radius:8px;background:#fff;color:var(--ink);border:1px solid #cfd5dc;padding:0 10px;font-size:16px;margin-top:6px}
+textarea{width:100%;min-height:200px;border-radius:10px;border:1px solid #cfd5dc;padding:12px;font:16px/1.55 Manrope,system-ui,sans-serif;color:var(--ink);resize:vertical}
+.grid2{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+.fileIn{position:absolute;opacity:0;width:1px;height:1px}
+.tabs{display:flex;gap:6px;background:#e7eaee;border-radius:10px;padding:4px;margin-top:22px}
+.tabs button{flex:1;min-height:46px;background:transparent;color:var(--mute);border-radius:7px;font-size:16px}
+.tabs button[aria-selected=true]{background:#fff;color:var(--navy);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.prog{height:10px;border-radius:9px;background:#e1e4e8;overflow:hidden;margin-top:12px;display:none}
+.prog.on{display:block}
+.prog i{display:block;height:100%;width:0;background:var(--blue);transition:width .2s}
+.status{font-size:14px;color:var(--mute);min-height:22px;margin:8px 0 0}
+.vozDesc{font-size:13px;color:var(--mute);margin-top:6px}
+</style>
+
+<div class="wrap">
+  <div class="tabs" role="tablist">
+    <button type="button" role="tab" id="tNar" aria-selected="true" aria-controls="pNar">Narração</button>
+    <button type="button" role="tab" id="tLiv" aria-selected="false" aria-controls="pLiv">Audiolivro</button>
+  </div>
+</div>
+
+<section class="wrap sec" aria-label="Voz">
+  <h2 class="sec-h">Voz</h2>
+  <div class="card pad grid2">
+    <div>
+      <label class="lbl" for="voz">Escolha a voz</label>
+      <select id="voz"></select>
+      <div class="vozDesc" id="vozDesc"></div>
+    </div>
+    <div>
+      <div class="lbl"><label for="vel">Velocidade</label><output id="velV">1,0×</output></div>
+      <input type="range" id="vel" min="0.7" max="1.3" step="0.05" value="1">
+      <p class="hint" style="margin:0">Na primeira vez, a voz é baixada (de 20 a 90 MB). Depois fica salva no aparelho.</p>
+    </div>
+  </div>
+</section>
+
+<!-- NARRAÇÃO -->
+<section class="wrap sec" id="pNar" role="tabpanel" aria-labelledby="tNar">
+  <h2 class="sec-h">Texto</h2>
+  <div class="card pad">
+    <textarea id="texto" placeholder="Cole ou escreva aqui o texto da locução."></textarea>
+    <div class="row" style="justify-content:space-between;margin-top:6px"><span class="hint" style="margin:0" id="conta">0 letras</span><span class="hint" style="margin:0">Dica: escreva números por extenso quando a pronúncia importar.</span></div>
+    <div class="row" style="margin-top:14px">
+      <button class="primary" id="gerar" type="button">Gerar narração</button>
+      <button class="btn" id="amostra" type="button" style="min-height:52px">Ouvir só a 1ª frase</button>
+      <button class="btn" id="parar" type="button" style="min-height:52px" hidden>Parar</button>
+    </div>
+    <div class="prog" id="prog"><i id="progI"></i></div>
+    <p class="status" id="status" role="status"></p>
+  </div>
+</section>
+
+<style>
+.res{display:none}
+.res.on{display:block}
+.player{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:14px}
+.play{width:60px;height:60px;padding:0;border-radius:50%;background:var(--dark);color:#fff;display:grid;place-items:center;flex:none;box-shadow:0 0 0 6px #f0f0f0,0 0 0 7px #d9e6f5}
+.time{font-variant-numeric:tabular-nums;color:var(--mute);font-size:14px}
+.seek{flex:1 1 100%}
+.dl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+.dl .primary{background:linear-gradient(90deg,#4bd381,#13937c);border-radius:999px;font-size:17px}
+audio{display:none}
+</style>
+<section class="wrap sec res" id="res" aria-label="Narração pronta">
+  <h2 class="sec-h">Narração pronta</h2>
+  <div class="card player">
+    <button class="play" id="play" type="button" aria-label="Tocar"><svg id="playIco" width="22" height="22" viewBox="0 0 22 22"><path d="M6 3l13 8-13 8z" fill="currentColor"/></svg></button>
+    <span class="time" id="time">0:00 / 0:00</span>
+    <input class="seek" type="range" id="seek" min="0" max="1000" value="0" aria-label="Posição">
+  </div>
+  <div class="dl">
+    <button class="primary" id="mp3" type="button">Baixar MP3</button>
+    <button class="btn" id="srtBtn" type="button">Baixar legenda (SRT)</button>
+    <button class="btn" id="spot" type="button">Mandar para as vinhetas do Spot</button>
+  </div>
+  <p class="status" id="resMsg"></p>
+  <audio id="aud" preload="auto"></audio>
+</section>
+
+<!-- AUDIOLIVRO -->
+<style>
+.caps{list-style:none;margin:12px 0 0;padding:0;max-height:420px;overflow:auto;border-top:1px solid var(--line)}
+.caps li{display:flex;align-items:center;gap:10px;padding:10px 2px;border-bottom:1px solid var(--line)}
+.caps input[type=checkbox]{width:22px;height:22px;accent-color:var(--blue);flex:none}
+.caps .info{flex:1}
+.caps b{display:block;color:var(--navy);font-size:15px}
+.caps small{color:var(--mute);font-size:13px}
+.caps .est{font-size:13px;font-weight:700;color:var(--mute);white-space:nowrap}
+.caps .est.ok{color:#13937c}
+.caps .est.erro{color:#d93025}
+.caps a{font-weight:700;color:var(--blue);font-size:14px;white-space:nowrap}
+</style>
+<section class="wrap sec" id="pLiv" role="tabpanel" aria-labelledby="tLiv" hidden>
+  <h2 class="sec-h">Livro</h2>
+  <div class="card pad">
+    <label class="btn" style="display:inline-flex;align-items:center;min-height:48px;border-radius:8px;font-weight:700;cursor:pointer">
+      <input class="fileIn" type="file" id="livro" accept=".txt,.pdf,.docx,.epub,text/plain,application/pdf,application/epub+zip,application/vnd.openxmlformats-officedocument.wordprocessingml.document">Escolher livro (PDF, Word, EPUB ou TXT)
+    </label>
+    <p class="status" id="livMsg">O livro é separado em capítulos, e cada capítulo vira um MP3.</p>
+    <div id="livBox" hidden>
+      <div class="row" style="justify-content:space-between;margin-top:10px">
+        <b id="livNome" style="color:var(--navy)"></b>
+        <span><button class="btn" id="todos" type="button" style="min-height:38px">Marcar todos</button> <button class="btn" id="nenhum" type="button" style="min-height:38px">Desmarcar</button></span>
+      </div>
+      <ul class="caps" id="caps"></ul>
+      <div class="row" style="margin-top:14px">
+        <button class="primary" id="gerarLiv" type="button">Gerar audiolivro</button>
+        <button class="btn" id="pararLiv" type="button" style="min-height:52px" hidden>Parar</button>
+        <button class="btn" id="zip" type="button" style="min-height:52px" hidden>Baixar tudo (ZIP)</button>
+      </div>
+      <div class="prog" id="progL"><i id="progLI"></i></div>
+      <p class="status" id="livStatus" role="status"></p>
+      <p class="hint">Deixe a página aberta e a tela ligada enquanto gera. No computador é bem mais rápido. Cada capítulo também sai com a legenda (SRT) dentro do ZIP.</p>
+    </div>
+  </div>
+</section>
+
+<style>
+.how{margin-top:36px;padding:0 0 36px}
+footer{background:#ececec;border-top:1px solid #d6d6d6}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;padding-block:24px}
+footer b{display:block;font-size:20px;font-weight:800;color:#111}
+footer span{color:var(--mute);font-size:14px}
+</style>
+<section class="how"><div class="wrap">
+  <h2 class="sec-h">Bom saber</h2>
+  <p class="hint" style="font-size:15px">As vozes rodam no seu aparelho, sem limite e sem enviar o texto para nenhum servidor. A <b>Faber</b> é a mais precisa em português e a mais rápida no celular. Dora, Alex e Santa são mais expressivas, mas às vezes erram uma palavra: ouça antes de usar. Números, siglas e nomes estrangeiros saem melhor escritos do jeito que se fala.</p>
+</div></section>
+
+<footer><div class="wrap"><div><b>Web Rádio Avivamento</b><span>O som que te faz FELIZ!</span></div><span>© 2026 Voz Limpa · Todos os direitos reservados.</span></div></footer>
+
+<script src="/motor.js"></script>
+<script type="module">
+import * as V from '/vozes.js';
+const $=id=>document.getElementById(id);
+const M=window.VL_MOTOR, SR=M.SR;
+const fmt=s=>{s=Math.max(0,s|0);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nomeSeguro=s=>(s||'audio').replace(/[^\p{L}\p{N} _.-]/gu,'').replace(/\s+/g,' ').trim().slice(0,60)||'audio';
+
+let ult=null, cancelar=false, ocupado=false, urlA=null;
+// ---------- abas ----------
+function aba(a){const n=a==='nar';$('tNar').setAttribute('aria-selected',n);$('tLiv').setAttribute('aria-selected',!n);$('pNar').hidden=!n;$('pLiv').hidden=n;$('res').classList.toggle('on',n&&!!ult);try{history.replaceState(null,'',n?'#narracao':'#audiolivro')}catch(e){}}
+$('tNar').addEventListener('click',()=>aba('nar'));
+$('tLiv').addEventListener('click',()=>aba('liv'));
+if(location.hash==='#audiolivro')aba('liv');
+
+// ---------- vozes ----------
+const grupos={};V.VOZES.forEach(v=>(grupos[v.grupo]=grupos[v.grupo]||[]).push(v));
+$('voz').innerHTML=Object.entries(grupos).map(([g,vs])=>`<optgroup label="${esc(g)}">${vs.map(v=>`<option value="${v.id}">${esc(v.nome)} (${esc(v.desc.split(' · ')[0])})</option>`).join('')}</optgroup>`).join('');
+try{const s=localStorage.getItem('vl-voz');if(s&&V.VOZES.some(v=>v.id===s))$('voz').value=s;const vv=localStorage.getItem('vl-vel');if(vv)$('vel').value=vv}catch(e){}
+const descVoz=()=>{$('vozDesc').textContent=V.voz($('voz').value).desc;try{localStorage.setItem('vl-voz',$('voz').value)}catch(e){}};
+$('voz').addEventListener('change',descVoz); descVoz();
+const velTxt=()=>{$('velV').textContent=(+$('vel').value).toFixed(2).replace(/0$/,'').replace('.',',')+'×';try{localStorage.setItem('vl-vel',$('vel').value)}catch(e){}};
+$('vel').addEventListener('input',velTxt); velTxt();
+try{const t=sessionStorage.getItem('vl-texto');if(t){$('texto').value=t;sessionStorage.removeItem('vl-texto');$('conta').textContent=t.length.toLocaleString('pt-BR')+' letras'}}catch(e){}
+$('texto').addEventListener('input',()=>{$('conta').textContent=$('texto').value.length.toLocaleString('pt-BR')+' letras'});
+
+// acerta volume (≈ -16 LUFS) e converte para 48 kHz
+async function finalizar(pcm,sr){
+  const y=await V.para(pcm,sr,SR);
+  const r=M.speechRms(y); if(r<0){const g=Math.pow(10,(-16-r)/20);for(let i=0;i<y.length;i++)y[i]*=g}
+  M.limit(y,Math.pow(10,-1/20)); return y;
+}
+
+// ---------- narração ----------
+function prog(t,p,el='prog',st='status'){$(st).textContent=t;$(el).classList.add('on');$(el+'I').style.width=Math.round((p||0)*100)+'%'}
+async function gerar(soPrimeira){
+  if(ocupado)return;
+  let txt=$('texto').value.trim();
+  if(!txt){$('status').textContent='Escreva ou cole um texto primeiro.';$('texto').focus();return}
+  if(soPrimeira){const f=V.frases(txt);txt=f.length?f[0].t:txt}
+  ocupado=true;cancelar=false;$('gerar').disabled=$('amostra').disabled=true;$('parar').hidden=false;
+  const vozId=$('voz').value;
+  try{
+    const r=await V.narrar(txt,vozId,{velocidade:+$('vel').value,onProg:(t,p)=>prog(t,p),cancelado:()=>cancelar});
+    prog('Acertando o volume…',1);
+    const pcm=await finalizar(r.pcm,r.sr), k=SR/r.sr;
+    ult={pcm,segs:r.segs,texto:txt,voz:V.voz(vozId)};
+    if(urlA)URL.revokeObjectURL(urlA); urlA=URL.createObjectURL(M.wav(pcm)); $('aud').src=urlA;
+    $('time').textContent='0:00 / '+fmt(pcm.length/SR); $('resMsg').textContent='';
+    $('res').classList.add('on'); $('prog').classList.remove('on');
+    $('status').textContent=soPrimeira?'Amostra pronta. Gostou? Gere o texto todo.':'Pronto! '+fmt(pcm.length/SR)+' de narração.';
+    $('res').scrollIntoView({behavior:'smooth',block:'nearest'});
+    if(soPrimeira)$('aud').play().catch(()=>{});
+  }catch(e){
+    console.error(e); $('prog').classList.remove('on');
+    $('status').textContent=e.message==='cancelado'?'Parado.':'Não consegui gerar a voz. Confira a internet (a voz é baixada na primeira vez) e tente de novo.';
+  }
+  ocupado=false;$('gerar').disabled=$('amostra').disabled=false;$('parar').hidden=true;
+}
+$('gerar').addEventListener('click',()=>gerar(false));
+$('amostra').addEventListener('click',()=>gerar(true));
+$('parar').addEventListener('click',()=>{cancelar=true});
+
+// player
+const aud=$('aud');
+$('play').addEventListener('click',()=>aud.paused?aud.play().catch(()=>{}):aud.pause());
+aud.addEventListener('play',()=>ico(true));aud.addEventListener('pause',()=>ico(false));aud.addEventListener('ended',()=>ico(false));
+aud.addEventListener('timeupdate',()=>{const d=ult?ult.pcm.length/SR:0;$('time').textContent=fmt(aud.currentTime)+' / '+fmt(d);$('seek').value=d?aud.currentTime/d*1000:0});
+$('seek').addEventListener('input',e=>{if(ult)try{aud.currentTime=e.target.value/1000*ult.pcm.length/SR}catch(x){}});
+function ico(p){$('playIco').innerHTML=p?'<rect x="5" y="3" width="4" height="16" rx="1" fill="currentColor"/><rect x="13" y="3" width="4" height="16" rx="1" fill="currentColor"/>':'<path d="M6 3l13 8-13 8z" fill="currentColor"/>';$('play').setAttribute('aria-label',p?'Pausar':'Tocar')}
+
+// downloads
+function baixarBlob(blob,nome){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nome;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}
+const nomeNar=()=>nomeSeguro('narracao '+ult.voz.nome+' '+ult.texto.split(/\s+/).slice(0,5).join(' '));
+let mp3Cache=null;
+async function mp3Atual(){if(mp3Cache&&mp3Cache.de===ult)return mp3Cache.blob;const b=await M.toMp3(ult.pcm,p=>$('resMsg').textContent='Gerando MP3… '+Math.round(p*100)+'%');mp3Cache={de:ult,blob:b};return b}
+$('mp3').addEventListener('click',async e=>{const b=e.currentTarget;if(!ult)return;b.disabled=true;try{baixarBlob(await mp3Atual(),nomeNar()+'.mp3');$('resMsg').textContent='Download iniciado.'}catch(x){$('resMsg').textContent='Não consegui gerar o MP3. Confira a internet e tente de novo.'}b.disabled=false});
+$('srtBtn').addEventListener('click',()=>{if(!ult)return;baixarBlob(new Blob([V.srt(ult.segs)],{type:'text/plain'}),nomeNar()+'.srt');$('resMsg').textContent='Legenda baixada.'});
+
+// mandar para o Spot ao vivo (primeiro botão vazio do cliente aberto lá)
+function abrirSpot(){return new Promise((ok,no)=>{const r=indexedDB.open('vozlimpa-spot',1);r.onupgradeneeded=()=>{const d=r.result;d.createObjectStore('arquivos');d.createObjectStore('perfis');d.createObjectStore('meta')};r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}
+const req=(st,fn)=>new Promise((ok,no)=>{const q=fn(st);q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)});
+$('spot').addEventListener('click',async e=>{
+  if(!ult)return; const b=e.currentTarget; b.disabled=true;
+  try{
+    const blob=await mp3Atual(), d=await abrirSpot();
+    const t=d.transaction(['arquivos','perfis','meta'],'readwrite'), A=t.objectStore('arquivos'), P=t.objectStore('perfis'), Mt=t.objectStore('meta');
+    let pid=await req(Mt,s=>s.get('perfil')), perfil=pid?await req(P,s=>s.get(pid)):null;
+    if(!perfil){const ks=await req(P,s=>s.getAllKeys());if(ks.length){pid=ks[0];perfil=await req(P,s=>s.get(pid))}}
+    if(!perfil){pid=Date.now().toString(36)+'g';perfil={id:pid,nome:'Geral',trilhas:[],carts:Array(12).fill(null)};Mt.put(pid,'perfil')}
+    const i=perfil.carts.findIndex(c=>!c);
+    if(i<0){$('resMsg').textContent='Os 12 botões de vinheta do cliente "'+perfil.nome+'" estão ocupados. Esvazie um no Spot ao vivo.';b.disabled=false;return}
+    const arq=Date.now().toString(36)+Math.random().toString(36).slice(2,6), nome=ult.texto.split(/\s+/).slice(0,3).join(' ').slice(0,24)||'Narração';
+    A.put({blob,nome:nomeNar()+'.mp3'},arq);
+    perfil.carts[i]={arq,arqNome:nomeNar()+'.mp3',nome,cor:'#8e44d6',vol:100};
+    P.put(perfil,pid);
+    await new Promise((ok,no)=>{t.oncomplete=ok;t.onerror=()=>no(t.error)});
+    $('resMsg').innerHTML='Pronto! Está no botão '+(['1','2','3','4','5','6','7','8','9','0','Q','W'][i])+' do cliente "'+esc(perfil.nome)+'". <a href="/spot.html">Abrir o Spot ao vivo</a>';
+  }catch(x){console.error(x);$('resMsg').textContent='Não consegui mandar para o Spot ao vivo neste navegador.'}
+  b.disabled=false;
+});
+
+// ---------- audiolivro ----------
+let caps=[], livNome='', resultados=[], cancelarL=false;
+const libs={};
+function script(src){return libs[src]||(libs[src]=new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error('lib'));document.head.appendChild(s)}))}
+const PDFJS='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js', PDFW='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+const MAMMOTH='https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js', JSZIP='https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';
+const TITULO=/^\s*((cap[íi]tulo|parte|livro|dia|semana|devocional|chapter|lição|licao|introdução|introducao|prefácio|prefacio|conclusão|conclusao|epílogo|epilogo|prólogo|prologo)\b[^\n]{0,70})$/im;
+function porTitulos(txt){
+  const linhas=txt.replace(/\r/g,'').split('\n'), out=[]; let cur={titulo:'Início',texto:[]};
+  for(const l of linhas){if(TITULO.test(l)&&l.trim().length<80){if(cur.texto.join('').trim())out.push(cur);cur={titulo:l.trim(),texto:[]}}else cur.texto.push(l)}
+  if(cur.texto.join('').trim())out.push(cur);
+  return out.map(c=>({titulo:c.titulo,texto:c.texto.join('\n').trim()}));
+}
+function porTamanho(txt,max=9000){
+  const pars=txt.split(/\n\s*\n/), out=[]; let cur='';
+  for(const p of pars){if((cur+p).length>max&&cur){out.push(cur);cur=''}cur+=p+'\n\n'}
+  if(cur.trim())out.push(cur);
+  return out.map((t,i)=>({titulo:'Parte '+(i+1),texto:t.trim()}));
+}
+function dividir(txt){let c=porTitulos(txt);if(c.length<2)c=porTamanho(txt);return c.flatMap(x=>x.texto.length>40000?porTamanho(x.texto,30000).map((y,i)=>({titulo:x.titulo+' ('+(i+1)+')',texto:y.texto})):[x])}
+async function lerLivro(f){
+  const ext=(f.name.split('.').pop()||'').toLowerCase();
+  if(ext==='txt'||f.type==='text/plain')return dividir(await f.text());
+  if(ext==='pdf'){
+    await script(PDFJS); pdfjsLib.GlobalWorkerOptions.workerSrc=PDFW;
+    const doc=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise; let t='';
+    for(let p=1;p<=doc.numPages;p++){$('livMsg').textContent='Lendo o PDF… página '+p+' de '+doc.numPages;const c=await (await doc.getPage(p)).getTextContent();for(const it of c.items)t+=it.str+(it.hasEOL?'\n':'');t+='\n\n'}
+    return dividir(t.replace(/([a-zà-ú])-\n([a-zà-ú])/g,'$1$2').replace(/([^\n.!?:;])\n(?=[a-zà-ú])/g,'$1 '));
+  }
+  if(ext==='docx'){
+    await script(MAMMOTH); const {value}=await mammoth.convertToHtml({arrayBuffer:await f.arrayBuffer()});
+    const d=new DOMParser().parseFromString(value,'text/html'), out=[]; let cur={titulo:'Início',texto:''};
+    for(const el of d.body.children){if(/^H[12]$/.test(el.tagName)){if(cur.texto.trim().length>40)out.push(cur);cur={titulo:el.textContent.trim().slice(0,80),texto:''}}else cur.texto+=el.textContent+'\n\n'}
+    if(cur.texto.trim())out.push(cur);
+    return out.length>1?out:dividir(d.body.innerText||d.body.textContent);
+  }
+  if(ext==='epub'){
+    await script(JSZIP); const z=await JSZip.loadAsync(await f.arrayBuffer());
+    const cont=new DOMParser().parseFromString(await z.file('META-INF/container.xml').async('text'),'application/xml');
+    const opfP=cont.querySelector('rootfile').getAttribute('full-path'), base=opfP.includes('/')?opfP.slice(0,opfP.lastIndexOf('/')+1):'';
+    const opf=new DOMParser().parseFromString(await z.file(opfP).async('text'),'application/xml');
+    const man={};opf.querySelectorAll('manifest item').forEach(i=>man[i.getAttribute('id')]=i.getAttribute('href'));
+    const out=[];
+    for(const ir of opf.querySelectorAll('spine itemref')){
+      const href=man[ir.getAttribute('idref')]; if(!href)continue;
+      const zf=z.file(decodeURIComponent(base+href)); if(!zf)continue;
+      const h=new DOMParser().parseFromString(await zf.async('text'),'text/html');
+      h.querySelectorAll('p,div,h1,h2,h3,li,br').forEach(e=>e.append('\n'));
+      const texto=(h.body?h.body.textContent:'').replace(/\n{3,}/g,'\n\n').trim();
+      const tit=(h.querySelector('h1')||h.querySelector('h2')||h.querySelector('h3')||h.querySelector('title')||{}).textContent;
+      if(texto.length<200){if(out.length&&texto)out[out.length-1].texto+='\n\n'+texto;continue}
+      out.push({titulo:(tit||'Capítulo '+(out.length+1)).trim().slice(0,80),texto});
+    }
+    return out.length?out:[];
+  }
+  throw new Error('formato');
+}
+$('livro').addEventListener('change',async e=>{
+  const f=e.target.files[0]; if(!f)return; e.target.value='';
+  $('livBox').hidden=true; $('livMsg').textContent='Lendo o livro…'; resultados=[]; $('zip').hidden=true;
+  try{
+    caps=(await lerLivro(f)).filter(c=>c.texto.trim().length>0);
+    if(!caps.length)throw new Error('vazio');
+    livNome=f.name.replace(/\.[^.]+$/,'');
+    $('livNome').textContent=livNome; desenharCaps(); $('livBox').hidden=false;
+    const letras=caps.reduce((a,c)=>a+c.texto.length,0);
+    $('livMsg').textContent=caps.length+' capítulos · '+letras.toLocaleString('pt-BR')+' letras · '+(letras<900?'menos de 1 minuto':'cerca de '+Math.round(letras/900)+' minutos')+' de áudio.';
+  }catch(x){console.error(x);$('livMsg').textContent=x.message==='formato'?'Formato não aceito. Use PDF, Word (.docx), EPUB ou TXT.':'Não consegui ler o texto desse arquivo. Se for um PDF escaneado (foto das páginas), ele não tem texto para ler.'}
+});
+function desenharCaps(){
+  $('caps').innerHTML=caps.map((c,i)=>{const r=resultados[i];return `<li><input type="checkbox" id="c${i}" ${c.marcado===false?'':'checked'} aria-label="Incluir ${esc(c.titulo)}"><label class="info" for="c${i}"><b>${esc(c.titulo)}</b><small>${c.texto.length.toLocaleString('pt-BR')} letras · ~${Math.max(1,Math.round(c.texto.length/900))} min</small></label>${r&&r.blob?`<a href="#" data-i="${i}">MP3</a>`:`<span class="est ${r?r.cls:''}" id="e${i}">${r?esc(r.txt):''}</span>`}</li>`}).join('');
+}
+$('caps').addEventListener('change',e=>{const i=+e.target.id.slice(1);if(caps[i])caps[i].marcado=e.target.checked});
+$('caps').addEventListener('click',e=>{const a=e.target.closest('a[data-i]');if(!a)return;e.preventDefault();const i=+a.dataset.i;baixarBlob(resultados[i].blob,nomeArqCap(i)+'.mp3')});
+$('todos').addEventListener('click',()=>{caps.forEach(c=>c.marcado=true);desenharCaps()});
+$('nenhum').addEventListener('click',()=>{caps.forEach(c=>c.marcado=false);desenharCaps()});
+const nomeArqCap=i=>String(i+1).padStart(2,'0')+' '+nomeSeguro(caps[i].titulo);
+$('gerarLiv').addEventListener('click',async()=>{
+  if(ocupado)return; const sel=caps.map((c,i)=>c.marcado===false?-1:i).filter(i=>i>=0);
+  if(!sel.length){$('livStatus').textContent='Marque pelo menos um capítulo.';return}
+  ocupado=true;cancelarL=false;$('gerarLiv').disabled=true;$('pararLiv').hidden=false;
+  let trava=null;try{trava=await navigator.wakeLock?.request('screen')}catch(x){}
+  const vozId=$('voz').value, vel=+$('vel').value;
+  for(let k=0;k<sel.length;k++){
+    const i=sel[k]; if(cancelarL)break; if(resultados[i]&&resultados[i].blob)continue;
+    resultados[i]={cls:'',txt:'gerando…'}; desenharCaps();
+    try{
+      const r=await V.narrar(caps[i].texto,vozId,{velocidade:vel,cancelado:()=>cancelarL,onProg:(t,p)=>prog('Capítulo '+(k+1)+' de '+sel.length+': '+t,(k+p)/sel.length,'progL','livStatus')});
+      prog('Capítulo '+(k+1)+' de '+sel.length+': acertando o volume…',(k+1)/sel.length,'progL','livStatus');
+      const pcm=await finalizar(r.pcm,r.sr);
+      const blob=await M.toMp3(pcm);
+      resultados[i]={blob,srt:V.srt(r.segs)};
+    }catch(x){console.error(x);resultados[i]=x.message==='cancelado'?null:{cls:'erro',txt:'erro'}}
+    desenharCaps();
+  }
+  try{trava&&trava.release()}catch(x){}
+  const feitos=resultados.filter(r=>r&&r.blob).length;
+  $('progL').classList.remove('on');
+  $('livStatus').textContent=cancelarL?'Parado. '+feitos+' capítulo(s) prontos.':'Pronto! '+feitos+' capítulo(s) em MP3. Toque em MP3 ao lado de cada um ou baixe tudo.';
+  $('zip').hidden=!feitos; ocupado=false;$('gerarLiv').disabled=false;$('pararLiv').hidden=true;
+});
+$('pararLiv').addEventListener('click',()=>{cancelarL=true});
+$('zip').addEventListener('click',async e=>{
+  const b=e.currentTarget;b.disabled=true;$('livStatus').textContent='Montando o ZIP…';
+  try{await script(JSZIP);const z=new JSZip();resultados.forEach((r,i)=>{if(r&&r.blob){z.file(nomeArqCap(i)+'.mp3',r.blob);z.file(nomeArqCap(i)+'.srt',r.srt)}});
+    baixarBlob(await z.generateAsync({type:'blob'}),nomeSeguro(livNome)+' - audiolivro.zip');$('livStatus').textContent='Download iniciado.'}
+  catch(x){$('livStatus').textContent='Não consegui montar o ZIP. Baixe os capítulos um a um.'}
+  b.disabled=false;
+});
+</script>
+</body>
+</html>

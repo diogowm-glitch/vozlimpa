@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Legendas · Voz Limpa</title>
+<script src="/auth.js"></script>
+<script>VL.exigirLogin().then(function(a){var n=document.getElementById("vlQuem");if(n)n.textContent=(a.perfil.nome||a.user.email.split("@")[0]);var g=document.getElementById("vlAdm");if(g&&a.perfil.papel==="admin")g.hidden=false;});</script>
+<meta name="robots" content="noindex, nofollow">
+<script>if(window.top!==window.self)document.documentElement.classList.add("emb")</script>
+<style>.emb .topo,.emb .vl-voltar{display:none!important}</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#f4f5f7;--card:#fff;--line:#e3e5e8;--ink:#3c3c3c;--navy:#1e2458;--mute:#757575;--blue:#177ee5;--blue2:#136dc5;--dark:#3c3c3c;--soft:#eaf3fd}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+h1,h2{line-height:1.1;margin:0;color:var(--navy)}
+.wrap{max-width:1000px;margin:0 auto;padding:0 18px}
+button,select,input{font:inherit}
+button{min-height:44px;border-radius:8px;border:0;cursor:pointer;font-weight:700;padding:0 22px}
+button:focus-visible,input:focus-visible,select:focus-visible,label:focus-within,a:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px}
+.sec-h{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:800;color:var(--ink);padding-bottom:10px;border-bottom:2px solid var(--line);position:relative;margin:0 0 16px}
+.sec-h::before{content:"";width:4px;height:20px;border-radius:2px;background:var(--blue)}
+.sec-h::after{content:"";position:absolute;left:0;bottom:-2px;width:56px;height:2px;background:var(--blue)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.topo{background:#f6f6f6 radial-gradient(circle at 50% 50%,transparent 0 38px,rgba(23,126,229,.18) 39px,transparent 40px,transparent 58px,rgba(23,126,229,.15) 59px,transparent 60px,transparent 84px,rgba(23,126,229,.12) 85px,transparent 86px,transparent 118px,rgba(23,126,229,.1) 119px,transparent 120px,transparent 160px,rgba(23,126,229,.08) 161px,transparent 162px,transparent 210px,rgba(23,126,229,.07) 211px,transparent 212px)}
+.topo .wrap{display:flex;align-items:center;gap:14px;min-height:84px}
+.marca{display:flex;align-items:center;gap:12px;text-decoration:none}
+.marca svg{flex:none}
+.marca b{display:block;font-size:26px;font-weight:800;color:var(--navy);line-height:1}
+.marca small{display:block;color:var(--navy);font-weight:600;font-size:13px;letter-spacing:.2px}
+.quem{margin-left:auto;display:flex;align-items:center;gap:10px;font-size:14px;color:var(--mute);text-align:right}
+.quem button{min-height:38px;padding:0 16px;background:var(--dark);color:#fff;border-radius:999px}
+nav.menu{background:var(--blue)}
+nav.menu .wrap{display:flex;overflow-x:auto}
+nav.menu a{flex:none;color:#fff;text-decoration:none;font-weight:600;padding:16px 14px;white-space:nowrap}
+nav.menu a[aria-current]{background:var(--blue2)}
+nav.menu a:hover{background:var(--blue2)}
+.hero{padding-block:26px 6px}
+.hero h1{font-size:clamp(30px,7vw,46px);font-weight:800}
+.hero p{margin:12px 0 0;max-width:62ch;color:var(--ink)}
+.chip{display:inline-block;background:var(--blue);color:#fff;font-weight:800;font-size:13px;letter-spacing:.6px;text-transform:uppercase;border-radius:6px;padding:3px 10px;margin-bottom:12px}
+</style>
+<header>
+ <div class="topo">
+  <div class="wrap">
+   <a class="marca" href="/">
+    <svg width="44" height="52" viewBox="0 0 44 52" aria-hidden="true"><defs><linearGradient id="fg" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#e8251a"/><stop offset="1" stop-color="#ff9a1f"/></linearGradient></defs><path d="M22 2c3 8 14 13 14 27a14 14 0 0 1-28 0c0-7 4-11 6-15 1 4 3 6 5 6-1-7 1-13 3-18z" fill="url(#fg)"/><rect x="17" y="20" width="10" height="17" rx="5" fill="#fff"/><path d="M13 31a9 9 0 0 0 18 0M22 40v6M17 47h10" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>
+    <span><b>Voz Limpa</b><small>web rádio avivamento</small></span>
+   </a>
+   <span class="quem"><span id="vlQuem"></span><button type="button" onclick="VL.sair()">Sair</button></span>
+  </div>
+ </div>
+ <nav class="menu" aria-label="Principal"><div class="wrap"><a href="/">Limpar voz</a><a href="/spot.html">Spot ao vivo</a><a href="/narrar.html">Narrar</a><a href="/legendas.html" aria-current="page">Legendas</a><a id="vlAdm" href="/locutores.html" hidden>Locutores</a><a href="https://webradioavivamento.com/">Site da rádio</a></div></nav>
+ <div class="wrap hero">
+  <span class="chip">Legenda e transcrição</span>
+  <h1>Transforme a fala em texto e legenda.</h1>
+  <p>Envie um áudio ou vídeo e receba o texto completo e a legenda em SRT, pronta para o CapCut, o YouTube ou o Instagram. Tudo no seu aparelho.</p>
+ </div>
+</header>
+
+<style>
+.sec{margin-top:26px}
+.pad{padding:16px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{background:#fff;color:var(--blue);border:1px solid #c9d6e6;padding:0 16px}
+.primary{background:var(--blue);color:#fff;font-size:18px;min-height:52px;padding:0 30px}
+.primary:hover:not(:disabled){background:var(--blue2)}
+.hint{font-size:13px;color:var(--mute);margin:8px 0 0}
+.lbl{font-weight:700;color:var(--navy);font-size:15px}
+select{width:100%;height:46px;border-radius:8px;background:#fff;color:var(--ink);border:1px solid #cfd5dc;padding:0 10px;font-size:16px;margin-top:6px}
+.grid2{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
+.fileIn{position:absolute;opacity:0;width:1px;height:1px}
+.drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:140px;border:2px dashed #c9d6e6;border-radius:12px;text-align:center;padding:18px;cursor:pointer;background:#fafcff}
+.drop:hover,.drop.over{border-color:var(--blue);background:var(--soft)}
+.drop b{font-size:18px;color:var(--navy)}
+.drop small{color:var(--mute)}
+.prog{height:10px;border-radius:9px;background:#e1e4e8;overflow:hidden;margin-top:12px;display:none}
+.prog.on{display:block}
+.prog i{display:block;height:100%;width:0;background:var(--blue);transition:width .2s}
+.status{font-size:14px;color:var(--mute);min-height:22px;margin:8px 0 0}
+textarea{width:100%;min-height:180px;border-radius:10px;border:1px solid #cfd5dc;padding:12px;font:16px/1.6 Manrope,system-ui,sans-serif;color:var(--ink);resize:vertical}
+.segs{list-style:none;margin:12px 0 0;padding:0;max-height:380px;overflow:auto;border-top:1px solid var(--line)}
+.segs li{display:grid;grid-template-columns:auto 1fr;gap:10px;padding:8px 2px;border-bottom:1px solid var(--line)}
+.segs button{min-height:32px;padding:0 10px;background:var(--soft);color:var(--blue);font-size:13px;font-variant-numeric:tabular-nums;border-radius:6px}
+.segs input{border:1px solid transparent;border-radius:6px;padding:4px 6px;font:15px Manrope,system-ui,sans-serif;color:var(--ink);width:100%;background:transparent}
+.segs input:focus{border-color:#cfd5dc;background:#fff}
+.res{display:none}.res.on{display:block}
+.dl .primary{background:linear-gradient(90deg,#4bd381,#13937c);border-radius:999px;font-size:17px}
+footer{background:#ececec;border-top:1px solid #d6d6d6;margin-top:36px}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;padding-block:24px}
+footer b{display:block;font-size:20px;font-weight:800;color:#111}
+footer span{color:var(--mute);font-size:14px}
+</style>
+
+<section class="wrap sec" aria-label="Arquivo">
+  <h2 class="sec-h">Áudio ou vídeo</h2>
+  <div class="card pad">
+    <label class="drop" id="drop">
+      <input class="fileIn" type="file" id="arq" accept="audio/*,video/*,.mp3,.wav,.m4a,.ogg,.opus,.mp4,.mov,.webm">
+      <b>Escolher áudio ou vídeo</b>
+      <small>Spot, programa, pregação, vídeo do canal… até 1 hora</small>
+    </label>
+    <p class="status" id="arqInfo"></p>
+    <div class="grid2" style="margin-top:12px">
+      <div><label class="lbl" for="idioma">Idioma falado</label>
+        <select id="idioma"><option value="portuguese">Português</option><option value="english">Inglês</option><option value="spanish">Espanhol</option><option value="auto">Descobrir sozinho</option></select></div>
+      <div><label class="lbl" for="modelo">Qualidade</label>
+        <select id="modelo"><option value="base">Rápida (boa no celular)</option><option value="small">Precisa (melhor no computador)</option></select></div>
+    </div>
+    <div class="row" style="margin-top:14px"><button class="primary" id="ir" type="button" disabled>Transcrever</button></div>
+    <div class="prog" id="prog"><i id="progI"></i></div>
+    <p class="status" id="status" role="status">Na primeira vez, a IA é baixada (cerca de 80 MB na rápida e 250 MB na precisa). Depois fica salva no aparelho.</p>
+  </div>
+</section>
+
+<section class="wrap sec res" id="res" aria-label="Transcrição">
+  <h2 class="sec-h">Transcrição</h2>
+  <div class="card pad">
+    <label class="lbl" for="texto">Texto completo</label>
+    <textarea id="texto"></textarea>
+    <div class="row dl" style="margin-top:12px">
+      <button class="primary" id="srt" type="button">Baixar legenda (SRT)</button>
+      <button class="btn" id="txt" type="button">Baixar texto (TXT)</button>
+      <button class="btn" id="copiar" type="button">Copiar texto</button>
+      <a class="btn" id="narrar" href="/narrar.html" style="display:inline-flex;align-items:center;min-height:44px;border-radius:8px;font-weight:700;text-decoration:none">Narrar este texto</a>
+    </div>
+    <p class="status" id="resMsg"></p>
+    <p class="lbl" style="margin:16px 0 0">Legendas por trecho <span class="hint">(toque no tempo para ouvir; dá para corrigir o texto)</span></p>
+    <ul class="segs" id="segs"></ul>
+    <audio id="aud" controls style="width:100%;margin-top:12px"></audio>
+  </div>
+</section>
+
+<footer><div class="wrap"><div><b>Web Rádio Avivamento</b><span>O som que te faz FELIZ!</span></div><span>© 2026 Voz Limpa · Todos os direitos reservados.</span></div></footer>
+
+<script type="module">
+import * as V from '/vozes.js';
+const $=id=>document.getElementById(id);
+const fmt=s=>{s=Math.max(0,s|0);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let file=null, pcm=null, segs=[], urlA=null, ocupado=false;
+try{const m=localStorage.getItem('vl-asr');if(m)$('modelo').value=m;const l=localStorage.getItem('vl-lang');if(l)$('idioma').value=l}catch(e){}
+$('modelo').addEventListener('change',e=>{try{localStorage.setItem('vl-asr',e.target.value)}catch(x){}});
+$('idioma').addEventListener('change',e=>{try{localStorage.setItem('vl-lang',e.target.value)}catch(x){}});
+if(matchMedia('(pointer:coarse)').matches&&!localStorage.getItem('vl-asr'))$('modelo').value='base';
+
+const drop=$('drop');
+$('arq').addEventListener('change',e=>e.target.files[0]&&pegar(e.target.files[0]));
+drop.addEventListener('dragover',e=>{e.preventDefault();drop.classList.add('over')});
+drop.addEventListener('dragleave',()=>drop.classList.remove('over'));
+drop.addEventListener('drop',e=>{e.preventDefault();drop.classList.remove('over');e.dataTransfer.files[0]&&pegar(e.dataTransfer.files[0])});
+async function pegar(f){
+  if(ocupado)return; file=f; pcm=null; $('ir').disabled=true; $('res').classList.remove('on');
+  $('arqInfo').textContent='Lendo '+f.name+'…';
+  try{
+    pcm=await V.decodificar(f,16000);
+    const d=pcm.length/16000;
+    if(d>3600){pcm=null;$('arqInfo').textContent='Esse arquivo passa de 1 hora. Corte em partes menores.';return}
+    $('arqInfo').textContent=f.name+' · '+fmt(d);
+    if(urlA)URL.revokeObjectURL(urlA); urlA=URL.createObjectURL(f); $('aud').src=urlA;
+    $('ir').disabled=false;
+  }catch(e){$('arqInfo').textContent='Não consegui ler esse arquivo. Tente MP3, WAV, M4A ou MP4.'}
+}
+$('ir').addEventListener('click',async()=>{
+  if(!pcm||ocupado)return; ocupado=true; $('ir').disabled=true;
+  let trava=null;try{trava=await navigator.wakeLock?.request('screen')}catch(x){}
+  const t0=Date.now();
+  try{
+    const r=await V.transcrever(pcm,{modelo:$('modelo').value,idioma:$('idioma').value,onProg:(t,p)=>{$('status').textContent=t;$('prog').classList.add('on');$('progI').style.width=Math.round(p*100)+'%'}});
+    segs=r.segs; $('texto').value=r.texto; desenhar();
+    $('prog').classList.remove('on'); $('status').textContent='Pronto em '+fmt((Date.now()-t0)/1000)+'. Confira o texto: nomes próprios às vezes saem errados.';
+    $('res').classList.add('on'); $('res').scrollIntoView({behavior:'smooth',block:'start'});
+  }catch(e){console.error(e);$('prog').classList.remove('on');$('status').textContent='Não consegui transcrever. Confira a internet (a IA é baixada na primeira vez) e tente de novo.'}
+  try{trava&&trava.release()}catch(x){}
+  ocupado=false; $('ir').disabled=false;
+});
+function desenhar(){
+  $('segs').innerHTML=segs.map((s,i)=>`<li><button type="button" data-i="${i}">${fmt(s.ini)}</button><input value="${esc(s.t)}" data-i="${i}" aria-label="Trecho em ${fmt(s.ini)}"></li>`).join('');
+}
+$('segs').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b)return;const a=$('aud');a.currentTime=segs[+b.dataset.i].ini;a.play().catch(()=>{})});
+$('segs').addEventListener('input',e=>{const i=e.target.dataset.i;if(i!=null){segs[+i].t=e.target.value;$('texto').value=segs.map(s=>s.t).join(' ')}});
+const base=()=>(file?file.name.replace(/\.[^.]+$/,''):'transcricao').replace(/[^\p{L}\p{N} _.-]/gu,'').trim()||'transcricao';
+function baixar(txt,nome){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/plain;charset=utf-8'}));a.download=nome;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),20000)}
+$('srt').addEventListener('click',()=>{baixar(V.srt(segs),base()+'.srt');$('resMsg').textContent='Legenda baixada. No CapCut ou no YouTube, importe o arquivo .srt.'});
+$('txt').addEventListener('click',()=>{baixar($('texto').value,base()+'.txt');$('resMsg').textContent='Texto baixado.'});
+$('copiar').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('texto').value);$('resMsg').textContent='Texto copiado.'}catch(e){$('texto').select();$('resMsg').textContent='Selecionei o texto: use Copiar do seu aparelho.'}});
+$('narrar').addEventListener('click',()=>{try{sessionStorage.setItem('vl-texto',$('texto').value)}catch(e){}});
+</script>
+</body>
+</html>

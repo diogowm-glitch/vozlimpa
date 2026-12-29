@@ -10,11 +10,11 @@ const PHON_BASE = 'https://cdn.jsdelivr.net/npm/@diffusionstudio/piper-wasm@1.0.
 const PIPER_HF = 'https://huggingface.co/rhasspy/piper-voices/resolve/main/';
 
 export const VOZES = [
-  { id: 'pf_dora', nome: 'Dora', grupo: 'Português do Brasil', desc: 'feminina · melhor no computador', motor: 'kokoro', lang: 'pt-br' },
-  { id: 'pm_alex', nome: 'Alex', grupo: 'Português do Brasil', desc: 'masculina · melhor no computador', motor: 'kokoro', lang: 'pt-br' },
-  { id: 'pm_santa', nome: 'Santa', grupo: 'Português do Brasil', desc: 'masculina grave · melhor no computador', motor: 'kokoro', lang: 'pt-br' },
-  { id: 'faber', nome: 'Faber', grupo: 'Português do Brasil', desc: 'masculina · rápida, boa no celular', motor: 'piper', lang: 'pt-br', path: 'pt/pt_BR/faber/medium/pt_BR-faber-medium' },
-  { id: 'edresson', nome: 'Edresson', grupo: 'Português do Brasil', desc: 'masculina · bem leve', motor: 'piper', lang: 'pt-br', path: 'pt/pt_BR/edresson/low/pt_BR-edresson-low' },
+  { id: 'faber', nome: 'Faber', grupo: 'Português do Brasil', desc: 'masculina · a mais precisa, rápida até no celular', motor: 'piper', lang: 'pt-br', path: 'pt/pt_BR/faber/medium/pt_BR-faber-medium' },
+  { id: 'pf_dora', nome: 'Dora', grupo: 'Português do Brasil', desc: 'feminina · mais expressiva, pode errar algumas palavras', motor: 'kokoro', lang: 'pt-br' },
+  { id: 'pm_alex', nome: 'Alex', grupo: 'Português do Brasil', desc: 'masculina · mais expressiva, pode errar algumas palavras', motor: 'kokoro', lang: 'pt-br' },
+  { id: 'pm_santa', nome: 'Santa', grupo: 'Português do Brasil', desc: 'masculina grave · pode errar algumas palavras', motor: 'kokoro', lang: 'pt-br' },
+  { id: 'edresson', nome: 'Edresson', grupo: 'Português do Brasil', desc: 'masculina · bem leve, qualidade simples', motor: 'piper', lang: 'pt-br', path: 'pt/pt_BR/edresson/low/pt_BR-edresson-low' },
   { id: 'af_heart', nome: 'Heart', grupo: 'Inglês', desc: 'feminina', motor: 'kokoro', lang: 'en-us' },
   { id: 'am_michael', nome: 'Michael', grupo: 'Inglês', desc: 'masculina', motor: 'kokoro', lang: 'en-us' },
   { id: 'ef_dora', nome: 'Dora', grupo: 'Espanhol', desc: 'feminina', motor: 'kokoro', lang: 'es' },
@@ -135,7 +135,7 @@ async function kokoro(onProg) {
 // adapta os fonemas do espeak ao alfabeto do Kokoro (como o misaki faz)
 function paraKokoro(ps) {
   return ps.replace(/ʲ/g, 'j').replace(/aɪ/g, 'I').replace(/aʊ/g, 'W').replace(/eɪ/g, 'A').replace(/oʊ/g, 'O').replace(/ɔɪ/g, 'Y')
-    .replace(/dʒ/g, 'ʤ').replace(/tʃ/g, 'ʧ').replace(/ts/g, 'ʦ').replace(/dz/g, 'ʣ').replace(window.__kTil ? /$^/ : /\u0303/g, '').trim();
+    .replace(/dʒ/g, 'ʤ').replace(/tʃ/g, 'ʧ').replace(/ts/g, 'ʦ').replace(/dz/g, 'ʣ').replace(/\u0303/g, '').trim();
 }
 async function kokoroFalar(v, texto, ps, vel, onProg) {
   const tts = await kokoro(onProg);
